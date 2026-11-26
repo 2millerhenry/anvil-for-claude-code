@@ -1,0 +1,88 @@
+name: Bug report
+description: Something in Anvil breaks or acts wrong. For a wrong hold or a miss, use "Anvil got a call wrong".
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. First check it still happens on the latest version: run `npm i -g @useanvil/claude-code` in a terminal, then `anvil-claude` once.
+
+        - Anvil held something it shouldn't have, or let through something it should have held? Use **Anvil got a call wrong** instead.
+        - A security problem? Don't post it here. Report it privately, as [SECURITY.md](../blob/main/SECURITY.md) describes.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Installing or updating
+        - Home or another anvil-claude screen
+        - An anvil-claude command (rules, allow, on, off, try, proof)
+        - A message from Anvil inside Claude Code
+        - Budgets or the status line
+        - The Claude Code desktop app
+        - The Claude Code plugin
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The fewest steps that make it happen again.
+      placeholder: |
+        1. Run `anvil-claude rules add "hold pushes to main"` in a terminal
+        2. Start a new Claude Code session and ask Claude to push a branch
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The exact message or error. It's shown as code, so no backticks are needed. Take out secrets, tokens and private paths first.
+      render: text
+  - type: input
+    id: anvil-version
+    attributes:
+      label: Anvil version
+      description: "`npm ls -g @useanvil/claude-code`, or `claude plugin list` for the plugin"
+      placeholder: "0.8.1"
+    validations:
+      required: true
+  - type: input
+    id: claude-version
+    attributes:
+      label: Claude Code version
+      description: "`claude --version`"
+      placeholder: "2.1.322"
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: Operating system, Node version (`node -v`), and whether you use Claude Code in a terminal or the desktop app.
+      placeholder: macOS 15.4, Node 22.11, terminal
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the open issues and this isn't one of them.
+          required: true
+        - label: I took secrets, tokens and private paths out of everything above.
+          required: true

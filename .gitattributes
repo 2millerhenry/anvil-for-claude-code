@@ -1,0 +1,6 @@
+# The plugin's hook is built from Anvil's sources at each release: GitHub folds its diffs and leaves it out of the
+# language bar.
+plugins/anvil/bin/** linguist-generated=true
+*.png binary
+*.gif binary
+*.mp4 binary

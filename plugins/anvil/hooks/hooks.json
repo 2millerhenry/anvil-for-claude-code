@@ -1,0 +1,29 @@
+{
+  "description": "Anvil checks every tool call before it runs. Where anvil claude on already put its hook in front of a session, this one steps aside, so a call is never checked twice.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/claude-hook.js\"",
+            "timeout": 5,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/claude-hook.js\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

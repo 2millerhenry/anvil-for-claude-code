@@ -1,0 +1,24 @@
+name: Idea or question
+description: Something Anvil should do, or something you want to know.
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Which is it?
+      options:
+        - An idea
+        - A question
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+      description: For an idea, what should Anvil do, and when? For a question, ask it here.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What are you trying to get done?
+      description: The job behind it helps us find the best answer, which isn't always the one asked for.

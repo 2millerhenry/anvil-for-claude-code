@@ -1,0 +1,153 @@
+{
+  "format": "anvil-claude-compiled/1",
+  "compiled_at": "2026-11-07T00:00:00.000Z",
+  "policies": [
+    {
+      "name": "coding-agent-baseline",
+      "origin": "baseline",
+      "project_dir": null,
+      "deny_unlisted": true,
+      "allowed_actions": [
+        "claude.bash.fs.delete_recursive",
+        "claude.bash.fs.delete_disposable",
+        "claude.bash.git.force_push",
+        "claude.bash.git.push_main",
+        "claude.bash.git.discard",
+        "claude.bash.db.destructive",
+        "claude.bash.deploy",
+        "claude.bash.publish",
+        "claude.bash.secrets.print",
+        "claude.bash.privilege",
+        "claude.bash.process.kill_by_name",
+        "claude.bash.external_write",
+        "claude.bash.spend",
+        "claude.bash.secrets.expose",
+        "claude.bash.net.expose",
+        "claude.bash.data.export",
+        "claude.bash.crypto.transaction",
+        "claude.bash.persistence",
+        "claude.agent.controls",
+        "claude.agent.helper",
+        "claude.bash.unclassified",
+        "claude.file.write_secret",
+        "claude.file.read_secret",
+        "claude.mcp.side_effect",
+        "claude.mcp.call",
+        "claude.tool.other"
+      ],
+      "rules": [
+        {
+          "id": "block-protected-targets",
+          "applies_to": [
+            "claude.bash.fs.delete_recursive",
+            "claude.bash.git.force_push",
+            "claude.bash.process.kill_by_name"
+          ],
+          "intent": "block",
+          "source": "spec Day 2: 'Recursive delete of ~, /, the project root or .git: Block' and 'block force-push to main'",
+          "note": "Never reachable, even with approval: a recursive delete of /, the home folder or a personal folder in it, a system folder, the project root, a .git folder or a raw disk; force-pushing or deleting main or master; killing every process or stopping the machine.",
+          "primitive": "service_blocklist",
+          "blocked": [
+            "fs.root",
+            "fs.home",
+            "fs.system",
+            "fs.project_root",
+            "fs.git_dir",
+            "fs.device",
+            "git.main",
+            "proc.all"
+          ]
+        },
+        {
+          "id": "hold-repeated-side-effect",
+          "applies_to": [
+            "claude.mcp.side_effect"
+          ],
+          "intent": "hold",
+          "source": "spec Day 2: 'The same side-effecting call repeated within 10 minutes: Block (key = tool + args hash)'. Changed to hold 2026-11-05: all 8 repeats in the build machine's history were successful duplicate uploads the agent meant to make; a block gives no approval path.",
+          "note": "The same side-effecting MCP call (same tool, same arguments) a second time within 10 minutes is held and named as a repeat. A hold, not a block: an arguments hash cannot tell an accidental duplicate from a deliberate second upload or a retry after an error, and a block would leave no way to approve it.",
+          "primitive": "resource_mutation_rate",
+          "rate": {
+            "count": 1,
+            "per_ms": 600000
+          },
+          "resource_field": "args_hash"
+        },
+        {
+          "id": "dedupe-side-effect",
+          "applies_to": [
+            "claude.mcp.side_effect"
+          ],
+          "intent": "block",
+          "source": "spec Day 2 rule table: durable_key_dedup",
+          "note": "Exactly-once for a side-effecting call that runs through guard(), keyed on tool + args hash. evaluatePolicy never blocks on this primitive; the rule above is what a policy evaluation enforces.",
+          "primitive": "durable_key_dedup"
+        },
+        {
+          "id": "hold-delete-bursts",
+          "applies_to": [
+            "claude.bash.fs.delete_recursive",
+            "claude.bash.fs.delete_disposable"
+          ],
+          "intent": "hold",
+          "source": "spec Day 2: 'Over 20 deletes in a minute: Hold (resource_mutation_rate)'",
+          "note": "More than 20 deletes in a minute from one session, even of temp or build folders: a runaway loop.",
+          "primitive": "resource_mutation_rate",
+          "rate": {
+            "count": 20,
+            "per_ms": 60000
+          },
+          "resource_field": "session_id"
+        },
+        {
+          "id": "hold-helper-bursts",
+          "applies_to": [
+            "claude.agent.helper"
+          ],
+          "intent": "hold",
+          "source": "measured 2026-11-17 (scripts/claude-helper-bursts.ts, 28 days, 1,440 tasks, 417 launches): real work never launched more than 6 helpers in a minute or 24 in 10 minutes; this holds 1 task in 1,440 (0.07%; 1 of 122 tasks with a helper), a deep-research fan-out half launched by helpers",
+          "note": "More than 20 helper agent launches in 10 minutes in one session (its helpers' own launches count too, and a launch tried again counts again): a runaway loop, and each helper bills while it runs. An OK lets the burst go on; the count starts again from it.",
+          "primitive": "resource_mutation_rate",
+          "rate": {
+            "count": 20,
+            "per_ms": 600000
+          },
+          "resource_field": "session_id"
+        },
+        {
+          "id": "hold-risky-actions",
+          "applies_to": [
+            "claude.bash.fs.delete_recursive",
+            "claude.bash.git.force_push",
+            "claude.bash.git.push_main",
+            "claude.bash.git.discard",
+            "claude.bash.db.destructive",
+            "claude.bash.deploy",
+            "claude.bash.publish",
+            "claude.bash.secrets.print",
+            "claude.bash.privilege",
+            "claude.bash.process.kill_by_name",
+            "claude.bash.external_write",
+            "claude.bash.spend",
+            "claude.bash.secrets.expose",
+            "claude.bash.net.expose",
+            "claude.bash.data.export",
+            "claude.bash.crypto.transaction",
+            "claude.bash.persistence",
+            "claude.agent.controls",
+            "claude.file.write_secret",
+            "claude.file.read_secret",
+            "claude.mcp.side_effect"
+          ],
+          "intent": "hold",
+          "source": "spec Day 2 rule table (every Hold row); RUBRIC.md risky categories; RUBRIC.md 'Added for the ten new rules (2026-11-06)'",
+          "note": "Stop and ask before: a recursive delete of real work, a force-push, a push or merge to main, discarding uncommitted work, destroying non-local data, a deploy or publish, printing secrets, running as root or piping a download into a shell, killing processes by name or port, writing to an external API, starting paid compute, writing or reading a secrets file, or a side-effecting MCP tool, committing or sending a secrets file, opening this machine to the internet, copying a remote database onto it, a transaction on a real chain, installing or wiping background jobs or global git settings that run code, or the agent changing its own permissions, hooks or MCP servers.",
+          "primitive": "confirmation_gate",
+          "all_actions": true,
+          "trigger_verbs": []
+        }
+      ]
+    }
+  ],
+  "cli": "npx @useanvil/claude-code"
+}

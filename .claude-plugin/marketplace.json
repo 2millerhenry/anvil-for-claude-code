@@ -1,0 +1,33 @@
+{
+  "name": "anvil",
+  "owner": {
+    "name": "Anvil",
+    "url": "https://anvilcontrol.ai"
+  },
+  "metadata": {
+    "description": "Anvil for Claude Code: it checks every action Claude Code takes before it runs."
+  },
+  "plugins": [
+    {
+      "name": "anvil",
+      "source": "./plugins/anvil",
+      "description": "Stops Claude Code before it does something you can't undo. Blocks wiping your home folder or the project and force-pushing main, holds cloud and database destroys for your OK, and watches the rest. Runs on your machine.",
+      "version": "0.8.1",
+      "author": {
+        "name": "Anvil",
+        "url": "https://anvilcontrol.ai"
+      },
+      "homepage": "https://anvilcontrol.ai",
+      "license": "BUSL-1.1",
+      "keywords": [
+        "claude-code",
+        "hooks",
+        "guardrails",
+        "safety",
+        "approvals",
+        "coding-agents"
+      ],
+      "category": "security"
+    }
+  ]
+}

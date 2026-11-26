@@ -1,0 +1,20 @@
+{
+  "name": "anvil",
+  "version": "0.8.1",
+  "description": "Stops Claude Code before it does something you can't undo. Blocks wiping your home folder or the project and force-pushing main, holds cloud and database destroys for your OK, and watches the rest. Runs on your machine.",
+  "author": {
+    "name": "Anvil",
+    "url": "https://anvilcontrol.ai"
+  },
+  "homepage": "https://anvilcontrol.ai",
+  "repository": "https://github.com/2millerhenry/anvil-for-claude-code",
+  "license": "BUSL-1.1",
+  "keywords": [
+    "claude-code",
+    "hooks",
+    "guardrails",
+    "safety",
+    "approvals",
+    "coding-agents"
+  ]
+}

@@ -1,0 +1,46 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: Plugin on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: The marketplace and the plugin agree on the version
+        run: |
+          node -e '
+            const read = (f) => JSON.parse(require("fs").readFileSync(f, "utf8"));
+            const market = read(".claude-plugin/marketplace.json").plugins.find((p) => p.name === "anvil");
+            const plugin = read("plugins/anvil/.claude-plugin/plugin.json");
+            if (market.version !== plugin.version) {
+              console.error(`marketplace says ${market.version}, the plugin says ${plugin.version}`);
+              process.exit(1);
+            }
+            console.log(`anvil ${plugin.version}`);
+          '
+
+      - name: Claude Code accepts both manifests
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude plugin validate . --strict
+          claude plugin validate plugins/anvil --strict
+
+      - name: The hook decides as it should, and how long it takes
+        run: node bench/hook-time.mjs --rounds 20

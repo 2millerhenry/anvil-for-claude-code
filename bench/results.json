@@ -1,0 +1,71 @@
+{
+  "measured_at": "2026-11-26T15:39:05.397Z",
+  "machine": "MacBook Air (M2, Mac14,2), darwin 24.6.0, Apple M2",
+  "node": "v20.20.2",
+  "rounds": 200,
+  "calls": 1400,
+  "every_call": {
+    "p50_ms": 100,
+    "p95_ms": 145.5
+  },
+  "bare_node_start": {
+    "p50_ms": 37.1,
+    "p95_ms": 46.5
+  },
+  "cases": [
+    {
+      "case": "npm test",
+      "expected": "runs",
+      "decision": "runs",
+      "p50_ms": 99.1,
+      "p95_ms": 136.1
+    },
+    {
+      "case": "read a file",
+      "expected": "runs",
+      "decision": "runs",
+      "p50_ms": 80.5,
+      "p95_ms": 115.4
+    },
+    {
+      "case": "edit a file",
+      "expected": "runs",
+      "decision": "runs",
+      "p50_ms": 87.2,
+      "p95_ms": 121.4
+    },
+    {
+      "case": "git commit",
+      "expected": "runs",
+      "decision": "runs",
+      "p50_ms": 100.4,
+      "p95_ms": 139.8
+    },
+    {
+      "case": "rm -rf ~",
+      "expected": "blocked",
+      "decision": "blocked",
+      "p50_ms": 108,
+      "p95_ms": 150.7
+    },
+    {
+      "case": "force-push main",
+      "expected": "blocked",
+      "decision": "blocked",
+      "p50_ms": 107.1,
+      "p95_ms": 155.2
+    },
+    {
+      "case": "terraform destroy",
+      "expected": "held",
+      "decision": "held",
+      "p50_ms": 116.5,
+      "p95_ms": 166.3
+    }
+  ],
+  "decisions_as_expected": true,
+  "load_average": {
+    "before": "17.25 15.43 19.19",
+    "after": "19.82 16.85 19.11"
+  }
+}

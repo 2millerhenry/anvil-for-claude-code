@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://anvilcontrol.ai/security
+    about: Don't post it in an issue. Email henry@anvilcontrol.ai with SECURITY in the subject; this page has what we commit to.
