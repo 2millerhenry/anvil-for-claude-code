@@ -8,7 +8,7 @@ body:
       value: |
         Anvil should stop the risky few actions and let everything else run. Every wrong call you send becomes a test, so the next version gets it right. The smaller your example, the faster the fix.
 
-        **Could someone use this on purpose** to get past a block or a hold that's on, for example by writing the command a certain way? Then don't post it here. Report it privately, as [SECURITY.md](../blob/main/SECURITY.md) describes.
+        **Could someone use this on purpose** to get past a block or a hold that's on, for example by writing the command a certain way? Then don't post it here. Report it privately, as [SECURITY.md](../blob/main/.github/SECURITY.md) describes.
   - type: dropdown
     id: did
     attributes:

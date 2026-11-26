@@ -8,7 +8,7 @@ body:
         Thanks for reporting. First check it still happens on the latest version: run `npm i -g @useanvil/claude-code` in a terminal, then `anvil-claude` once.
 
         - Anvil held something it shouldn't have, or let through something it should have held? Use **Anvil got a call wrong** instead.
-        - A security problem? Don't post it here. Report it privately, as [SECURITY.md](../blob/main/SECURITY.md) describes.
+        - A security problem? Don't post it here. Report it privately, as [SECURITY.md](../blob/main/.github/SECURITY.md) describes.
   - type: dropdown
     id: area
     attributes:

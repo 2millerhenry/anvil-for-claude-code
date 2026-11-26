@@ -45,14 +45,14 @@ A block can't be allowed at all. Say so, and ask the person what they want inste
 | `README.md` | What Anvil does, how to install it, rules, privacy |
 | `docs/guide.md` | Every command, what Anvil says, the desktop app, the plugin, updating |
 | `docs/rules.md` | Rules, caps, budgets and model rules, in full |
-| `CHANGELOG.md` | What changed in each release |
-| `SECURITY.md` | How to report a vulnerability, privately |
-| `TELEMETRY.md` | Every usage count Anvil sends, field by field |
+| `docs/changelog.md` | What changed in each release |
+| `docs/telemetry.md` | Every usage count Anvil sends, field by field |
 | `.claude-plugin/marketplace.json` | Lets Claude Code install the plugin from this repo |
 | `plugins/anvil/` | The Claude Code plugin. Generated: never edit it by hand |
 | `bench/hook-time.mjs` | Times the plugin's hook and checks its decisions (CI runs it) |
+| `.github/SECURITY.md` | How to report a vulnerability, privately |
 | `.github/ISSUE_TEMPLATE/` | The issue forms |
-| `.github/readme/` | The README's images and film |
+| `.github/readme/` | The README's logos and the social card |
 
 - **The plugin is built, not written.** `plugins/anvil/` comes from Anvil's build and is replaced whole at each
   release. Keep `version` in `.claude-plugin/marketplace.json` equal to the one in
@@ -63,4 +63,4 @@ A block can't be allowed at all. Say so, and ask the person what they want inste
   a person runs says where it runs: in a terminal, never in the chat.
 - **No real secrets or real commands in examples.** Use placeholders for keys, tokens, hostnames and paths.
 - **Security problems stay private** until a fix ships: no issues, pull requests or commit messages about them. See
-  `SECURITY.md`.
+  `.github/SECURITY.md`.
