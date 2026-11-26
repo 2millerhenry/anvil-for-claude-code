@@ -52,7 +52,7 @@ A block can't be allowed at all. Say so, and ask the person what they want inste
 | `bench/hook-time.mjs` | Times the plugin's hook and checks its decisions (CI runs it) |
 | `.github/SECURITY.md` | How to report a vulnerability, privately |
 | `.github/ISSUE_TEMPLATE/` | The issue forms |
-| `.github/readme/` | The README's logos and the social card |
+| `.github/readme/` | The README's logos, the film loop and the social card |
 
 - **The plugin is built, not written.** `plugins/anvil/` comes from Anvil's build and is replaced whole at each
   release. Keep `version` in `.claude-plugin/marketplace.json` equal to the one in

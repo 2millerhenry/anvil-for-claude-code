@@ -34,27 +34,45 @@ Through npx, each one works as `npx @useanvil/claude-code …` too.
 
 Anvil's lines in Claude Code lead with what happened, between two 🔹, then what to do.
 
+**Every session starts** with what Anvil is doing.
+
 ```
 🔹 Anvil is on 🔹 blocking unsafe actions automatically · holding cluster, cloud and database destroys for your OK
    › To add your own rules, run in a terminal: anvil-claude rules edit
+```
+
+**Blocked** never runs, and can't be allowed.
+
+```
 🔹 Blocked by Anvil 🔹 force-pushes main · can't be overridden
+```
+
+**Held** waits for you. One `allow` covers that one call: tell Claude to go on, and it runs the same call again.
+
+```
 🔹 Held by Anvil for your OK 🔹 deletes a real folder
    › To allow it once, run this in a terminal (not in this chat):
      anvil-claude allow k3mpq7rx
    › Then tell Claude to go on.
+```
+
+**Would've held** ran. It's a watched kind: hold it next time with the command on the line, or let Home offer the one
+it saw most as a single Enter.
+
+```
 🔹 Anvil would've held this for review 🔹 pushes to main (a deploy) · it ran
    › To hold these for your OK, run in a terminal:
      anvil-claude enforce push-main
+```
+
+**A budget spent** stops Claude Code until you say go on.
+
+```
 🔹 Today's budget is spent 🔹 $50.12 of $50 · resets at midnight
    › To keep going, run this in a terminal (not in this chat):
      anvil-claude allow 7k2m9xqa
    › Then send your message again.
 ```
-
-- **Blocked** never runs, and can't be allowed.
-- **Held** waits for you. One `allow` covers that one call: tell Claude to go on, and it runs the same call again.
-- **Would've held** ran. It's a watched kind: hold it next time with the command on the line, or let Home offer the
-  one it saw most as a single Enter.
 
 ## In the terminal and the desktop app
 
