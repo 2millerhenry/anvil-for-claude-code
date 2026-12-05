@@ -1,15 +1,18 @@
 # Your rules, caps, budgets and model rules
 
-Anvil checks every action Claude Code takes. This guide is the rest of what it can do for you: your own rules in plain
-words, limits on what the agent does and spends, and the model each kind of work runs on. Everything here is changed in
-your own terminal, never from inside Claude Code.
+Anvil checks every action Claude Code takes. This guide covers the rest: your own rules in plain words, limits on what
+the agent does and spends, and the model each kind of work runs on. You change all of it in your own terminal, never
+from inside Claude Code.
 
 | To | Run |
 |---|---|
 | see every rule and limit, and what each does now | `anvil-claude rules` |
 | change them one by one, with arrow keys | `anvil-claude rules edit` |
 | add one in plain words | `anvil-claude rules add "hold: deploys"` |
+| turn your CLAUDE.md into rules | `anvil-claude rules import` |
+| remove one | `anvil-claude rules remove <id>` |
 | apply a rules.md you edited | `anvil-claude sync` |
+| turn one of Anvil's own rules off, or back on | `anvil-claude off <name>` · `anvil-claude enforce <name>` |
 | see where each limit stands this week | `anvil-claude report` |
 | print this guide | `anvil-claude help rules` |
 
@@ -18,30 +21,47 @@ in your terminal.
 
 ## What a rule covers, and what it doesn't
 
-A rule is about a **kind of action** Claude takes: pushes to main, force-pushes, deletes, throwing away uncommitted
-work, database destroys, deploys, publishing, printing secrets, running as root, killing processes, writes to other
-services, paid compute, tunnels, copying a database here, crypto transactions, background jobs, helper agents, `.env`
-files, and app changes. On each you can hold, block, watch or switch off; cap how often it happens; or tie it to a
-model. Budgets limit what Claude Code spends, whatever it does.
+A rule is about a **kind of action** Claude takes: pushes to main, deploys, new dependencies, deletes, production
+accounts, database destroys, force-pushes, throwing away uncommitted work, `.env` files, publishing, app changes,
+writes to other services, changes outside the project, printing secrets, helper agents, paid compute, background jobs,
+running as root, killing processes, tunnels, copying a database here, and crypto transactions. On each you can hold,
+block, watch or switch off; cap how often it happens; or tie it to a model. Budgets limit what Claude Code spends,
+whatever it does.
 
-Words are read three ways, the first that places them wins, and the same in the screen's box, `rules add` (a rule on
-one app, a file or folder, or one target included) and a rules.md you edit by hand:
+Words are read three ways, and the first that places them wins, in the box, `rules add` and rules.md alike:
 
-1. **A command** (`docker push`, `kubectl delete`, `crontab -e`) is read by the hook's own classifier, the way the hook
-   reads it when Claude runs it, so the rule holds what the hook will see. The reading is kept with the line.
+1. **A command** (`docker push`, `kubectl delete`, `crontab -e`) is read by the hook's own classifier, so the rule
+   holds what the hook will see when Claude runs it.
 2. **Plain words** are read by each kind's names and the phrases people use: "deploys", "delete the database" (a
    database destroy, not every delete), "copy the production database" (a copy, not a destroy).
 3. **Anything else** goes once to your own Claude Code (Haiku, through your login), unless you run with `--no-model`.
 
-Asking for your OK in words is the hold verb, wherever it sits: `never deploy to live without asking`, `Stripe refunds
-need my approval`, `ask first` and `unless I say ok` all hold.
+The reading is kept with the line, so a later `sync` never changes what an unchanged line means.
+
+**Say it however you'd say it.** The box takes the asking off and reads the rule inside; your words set the verb:
+
+| Said | Becomes |
+|---|---|
+| "hold …", "ask before …", "ask first", "unless I say ok", "need my approval", "check with me", "wait for me", "without asking", "without my OK" | a hold |
+| "block …", "never …", "don't …", "don't let Claude …", "stop it from …", "shouldn't", "no pushes …", "aren't allowed anymore" | a block |
+| "watch …", "keep track of them", "a heads up whenever …" | a watch |
+| "off …" | off |
+
+Asking for your OK wins wherever it sits: `never deploy to live without asking` is a hold; "even with my OK" keeps a
+block. In the box, other words hold. An amount, a recipient, a part or a time said inside the asking is read as if said
+plainly, never dropped: "I'd like Stripe refunds over $500 to wait for me" holds refunds over $500.
+
+**Not a rule, and said so:** an everyday command (`npm ci`, `git commit`, `running tests`: "runs as always: it isn't
+one of the risky kinds"), advice (`write tests first`: "advice for Claude goes in CLAUDE.md"), a file it can't place as
+a path (`modifying config files`: "name the file or folder as a path"), and every file (`touch any file`: "that's every
+file: hold a kind instead"). `npm install` typed alone is the rule on new dependencies. A push that names no branch
+(`don't push without asking`) can't be held yet: Anvil holds pushes to main, not other branches, and says so.
 
 ### Narrowed rules: one app, one file or folder, one target
 
-A rule can name part of a kind. It only adds a stop beside the others:
-it never makes another rule, Always on, a cap or a budget weaker. Whatever it can't read, it holds, and the held
-message says why ("Anvil can't tell which environment this deploys to"). The box shows what still runs, and what the
-rule matched, before you add it.
+A rule can name part of a kind. It only adds a stop: it never makes another rule, one of Anvil's own, a cap or a budget
+weaker. What it can't read, it holds, and the held message says why ("Anvil can't tell which environment this deploys
+to"). Before you add it, the box shows what it matched and what still runs. The conditions below work the same way.
 
 | Typed | What it holds | What still runs |
 |---|---|---|
@@ -53,15 +73,15 @@ rule matched, before you add it.
 | `hold pushes to main in billing-api` | pushes to main and `gh pr merge` in that repository, read from the checkout's remotes | pushes to main elsewhere |
 | `hold deletes outside the project` | `rm -rf ../other-project` | `rm -r src/old` |
 
-An app is known by its MCP server's name, the claude.ai connectors you've connected, the Claude app's connectors (by
-the names the app keeps for them), its API's host and its CLI: names only, never a server's command, settings or key.
-A secrets file (`.env.production`) is already covered by the secrets kinds, and the line says so. Claude Code's own
-`Edit(…)` and `Read(…)` rules do files too, without the one-time OK; a script that builds its paths as it runs is seen
-by neither.
+An app is known by its MCP server's name, the claude.ai and Claude app connectors you've connected, its API's host and
+its CLI: names only, never a server's command, settings or key. A secrets file (`.env.production`) is already covered
+by the secrets kinds, and the line says so. Claude Code's own `Edit(…)` and `Read(…)` rules cover files too, without
+the one-time OK. Neither sees a script that builds its paths as it runs; a `block:` on a folder also locks it at the
+operating system (Locked folders, below).
 
 ### Every rule you type gets one of three answers, said first
 
-The box, `rules add`, the rule's row and `sync` answer in the same words:
+The box, `rules add`, the rule's row and `sync` all answer in these words:
 
 | State | What it means | Enter in the box, or `rules add` |
 |---|---|---|
@@ -69,11 +89,11 @@ The box, `rules add`, the rule's row and `sync` answer in the same words:
 | ▲ **Catch** | it works, with one difference, said before anything else | adds it anyway; its row keeps the catch |
 | ? **Can't yet** | Anvil can't do part of it, and offers the closest rule it can | adds the closest (`rules add` prints it as a command to run); with nothing near, adds nothing |
 
-The catches:
+Words the box adds nothing for (advice, or a rule with nothing near) can go where Claude reads them: once enter has
+said why, tab adds them, once, under "Added from Anvil" in your CLAUDE.md (`~/.claude/CLAUDE.md`, or the project's
+beside a project's rules). Claude reads it; Anvil doesn't enforce it, and the line says so.
 
-A rule only stops what it names. Words that let part of it through ("don't hold refunds under $50", "ones under $50
-have my OK") or stop everything but one thing ("block everything minus deploys", "Claude may only deploy") are can't
-yet: Anvil never reads them as a stop on the part they leave out, and never offers one.
+**Catches**, each said first:
 
 | Typed | Said first |
 |---|---|
@@ -82,40 +102,50 @@ yet: Anvil never reads them as a stop on the part they leave out, and never offe
 | production: `hold deploys to production` | "A deploy that doesn't say where it goes waits for your OK too: Anvil can't tell it isn't production." |
 | a command: `kubectl delete` | "It holds every deploy, not only "kubectl delete": Anvil's rules are per kind." |
 
-Can't yet, and the closest rule offered:
+**Can't yet**, and the closest rule offered. A rule only stops what it names: words that let part of it through ("don't
+hold refunds under $50") or stop everything but one thing ("Claude may only deploy") are Can't yet, never read as a
+stop on the part they leave out. A condition Anvil can't read yet is left out of the closest, so it is never narrower
+than what you typed: `hold Stripe refunds over 10%` offers `hold: Stripe refunds`.
 
 | Typed | Said | Closest |
 |---|---|---|
 | `hold changes to the Roadmap database in Notion` | Anvil can't narrow Notion changes to one database (Roadmap). | `hold: Notion changes` |
-| `hold Stripe refunds over 10%` | Anvil can't limit Stripe refunds by a share of a payment ("10%"). | `hold: Stripe refunds` |
-| `hold deploys during the launch` | Anvil can't read "during the launch" as a time yet (Anvil can't tell when that is). | `hold: deploys` |
-| `hold deploys on Fridays if it's a big change` | Anvil reads "on Fridays" but can't narrow a rule by the other words beside it. | `hold: deploy` |
 | `hold Stripe changes except refunds` | Anvil can't leave "refunds" out of a rule on Stripe. | `hold: Stripe changes`, refunds included |
 | `hold Gmail and Slack changes` | One app per rule. | `hold: Gmail changes` and `hold: Slack changes` |
 | `hold Strype changes` | No app called "Strype" is connected here. | `hold: Stripe changes` |
 | `never more than 5 Stripe refunds a day` | A rule doesn't count, a cap does. | `cap: at most 5 Stripe refunds a day` |
+| `never more than 100 deploys a day` | A rule doesn't count, a cap does (typed; a line written by hand in rules.md keeps the rule on every deploy). | `cap: at most 100 deploys a day` |
 | `hold deploys to staging` | Anvil holds by production, not staging. | `hold: deploy` |
 | `hold Zorblax invoices` | Anvil doesn't know an app called "Zorblax", and none by that name is connected here: connect it to Claude Code, then add the rule. | none |
 | `hold Stripe reads` | Anvil holds what Stripe changes: its reads always run. | none |
 | `hold emails to clients`, with no clients defined | Say who your clients are in rules.md first (their domains or addresses) ("clients"). | `hold: emails Claude sends` |
 
-A word your rules use can be defined once, on a line of its own: `- define: clients = @acme.com, @globex.com`. The
-rules screens list your definitions under your rules; a project's rules read yours, the project's own winning. Two
-words Anvil reads itself: `define: my company = acme.com` (for "anyone outside the company") and `define: my currency
-= USD` (the currency a refund is read in).
+A rules.md line you write by hand is never changed for you: one Anvil can't do stays an error that `sync` names, and
+one applied before on its whole kind ("hold: deploys on Fridays", from before Anvil read times) keeps holding every
+one after an update, and says how to narrow it: add the line again (`rules add`).
 
-A closest is never narrower than what you typed: it leaves out only the part Anvil can't read, so it covers that part
-too. A rules.md line you write by hand is never changed for you: a line Anvil can't do stays an error that `sync`
-names. A line applied before as a rule on its kinds ("hold: deploys on Fridays", applied when Anvil couldn't read a
-time) keeps holding every one after an update, and says how to narrow it: add the line again (`rules add`).
+**Definitions.** Define a word once, on a line of its own: `- define: clients = @acme.com, @globex.com`. The rules
+screens list definitions under your rules; a project's rules read yours, the project's own winning. Anvil reads some
+itself: `my company = acme.com` (for "anyone outside the company"), `my currency = USD` (the currency a refund is read
+in), and `production` and `project folders` (used by two of Anvil's own rules: The screen).
 
-Say it however you'd say it. The box takes the asking off and reads the rule inside it, with the verb you said:
-"I'd like Stripe refunds over $500 to wait for me" and "Refunds in Stripe above $500 — please check with me" hold;
-"Gmail shouldn't be emailing anyone outside the company", "weekends: no pushes to main" and "pushes to main aren't
-allowed anymore" block; "Stripe payouts under $50 are fine but keep track of them" and "I'd like a heads up whenever
-Claude posts in #general" watch. "Without asking" or "without my OK" makes a rule a hold, never a block; "even with my
-OK" keeps it a block. Only the asking is taken off: an amount, a recipient, a part or a time said inside it is read
-as it would be said plainly, never dropped.
+#### Enter reads it back, part by part
+
+Where Claude Code is installed, enter reads what you typed back before anything is saved. "Block deploys. Publishes
+too." is two rules; a part Anvil can't make a rule of is listed as "Not covered yet" beside your words. Enter again
+adds the rules (`e` edits, `a` adds one more, esc drops it). The box reads each part itself and asks your Claude Code
+only about a part it can't read; one rule read whole, with nothing else said, is added at once. `ANVIL_READBACK=0`
+turns this off; with no Claude Code, or `--no-model`, the box answers on its own.
+
+#### Your Claude Code rewrites what the box can't say (off by default)
+
+`ANVIL_REWRITE_STEP=1` turns this on. It is off by default: it doesn't yet read enough lines right, and crafted input
+can still draw a softer rewrite from it. With it on, words the box can't do, can't place, or isn't sure it read whole
+go to your Claude Code (one call, no tools, from an empty folder) for one rules.md line, which the box reads as if you
+typed it and shows before adding ("✓ Your Claude Code rewrote it: hold: slack posts in #deploys"). It is offered only
+when no softer than your words (the same verb or stronger, every condition kept, nothing narrower, no other app, kind,
+part or target, nothing left out but a story or a reason); otherwise the box's own answer stays. Where the box doubts
+its own reading, it says "Anvil isn't sure it read all of that": enter asks your Claude Code, tab adds what it read.
 
 ### Conditions: an amount
 
@@ -127,16 +157,16 @@ A rule on a money app's money changes (refunds, charges, payments, payouts, tran
 | `ask before Stripe charges of $1,000 or more` | a charge of $1,000 or more | smaller charges |
 | `block PayPal payouts above €1,000` | a payout over €1,000 | smaller payouts in euros |
 
-The amount is read from the call itself: Stripe's, PayPal's and Square's tools, their APIs through curl, and their
-CLIs, and Shopify's refunds through its Admin API (money.ts, each field taken from the app's published schema), in the
-currency's smallest unit (Stripe's `5000` is $50.00, or ¥5,000 in yen). What it can't read, it holds, saying why: a
-full refund (it names no amount), another currency (Anvil has no exchange rates), a variable or a script, a batch, a
-URL curl expands into many requests. A refund moves its payment's currency, which its call doesn't name, so it is read
-in yours only where you defined it (`define: my currency = USD`); typed, the box offers the line. A Shopify refund is
-in its order's currency, which its call doesn't name either: Anvil reads it as yours, the same way. An invoice is read
-by its whole total, where a call carries it all (PayPal's draft and its full update): sending one, or any other call
-on it, waits. Can't yet: a share ("over 10%"), an amount on what isn't money ("deploys over $500"), Stripe's and
-Square's invoices (their totals are added up apart from any one call), Shopify's other changes, amounts in tokens.
+- **Read from the call:** Stripe's, PayPal's and Square's tools, APIs (through curl) and CLIs, and Shopify's refunds
+  through its Admin API, in the currency's smallest unit (Stripe's `5000` is $50.00, or ¥5,000 in yen).
+- **Held, saying why:** a full refund (it names no amount), another currency (Anvil has no exchange rates), a variable
+  or a script, a batch, a URL curl expands into many requests. A refund moves its payment's currency (a Shopify
+  refund, its order's), which the call doesn't name, so it is read in yours only once you define it
+  (`define: my currency = USD`); typed, the box offers the line.
+- **Invoices** are read by their whole total where a call carries it all (PayPal's draft and its full update); sending
+  one, or any other call on it, waits.
+- **Can't yet:** a share ("over 10%"), an amount on what isn't money ("deploys over $500"), Stripe's and Square's
+  invoices (their totals are added up apart from any one call), Shopify's other changes, amounts in tokens.
 
 ### Conditions: who a send reaches
 
@@ -148,18 +178,16 @@ Square's invoices (their totals are added up apart from any one call), Shopify's
 | `never email anyone outside the company`, with `define: my company = acme.com` | an email with any recipient outside acme.com | emails only to acme.com |
 | `ask before inviting john@acme.com on Google Calendar` | an invite naming him | invites to others |
 
-Who a send reaches is read from the call: an email's and an invite's to, cc and bcc, from the app's own tools and
-APIs. What it can't read, it holds: a reply or a draft sent by its id (it reaches whoever the thread or draft names), a
-list or a relay that may reach anyone, an address built when the line runs, an address in letters from another
-alphabet. Anvil never guesses your company: typed, the box offers the one in your git email when it is a work address,
-said first; written by hand, a line needs `define: my company`. Written by hand, what it can't read yet holds every
-send, its catch said first ("It holds them whoever they go to…"), never an error. Can't yet: a word you haven't
-defined, and who a text or a chat post reaches.
+- **Read from the call:** an email's and an invite's to, cc and bcc, from the app's own tools and APIs.
+- **Held:** a reply or draft sent by its id (it reaches whoever the thread or draft names), a list or relay that may
+  reach anyone, an address built when the line runs, an address in letters from another alphabet.
+- **Your company is never guessed.** Typed, the box offers the one in your git email when it is a work address; by
+  hand, a line needs `define: my company`. By hand, what Anvil can't read yet holds every send, its catch said first.
+- **Can't yet:** a word you haven't defined, and who a text or a chat post reaches.
 
 ### Conditions: a time
 
-Any rule (a kind, an app, a target, files) can hold only at some times, on this Mac's own clock and time zone, as a
-cap's day is.
+Any rule (a kind, an app, a target, files) can hold only at some times, by this Mac's clock and time zone.
 
 | Typed | What it holds | What still runs |
 |---|---|---|
@@ -169,16 +197,18 @@ cap's day is.
 | `block force-pushes on weekends` | Saturday and Sunday | weekdays |
 | `hold deploys outside work hours`, with `define: work hours = Mon–Fri 9am–6pm` | evenings, nights and weekends | work hours |
 
-A night crosses midnight ("between 10pm and 6am" is the evening of one day and the morning of the next), and a
-daylight-saving day reads as the wall clock does. Typed, a time your rules haven't defined ("work hours") is offered
-with the line. What it can't read holds: a call with no time, or a time zone the clock can't read (a `TZ` Node
-doesn't know, or an abbreviation like `PST` that Node names while reading UTC). Can't yet: an event ("during the
-launch"), a date ("on December 3rd"), a time with another condition beside it ("on Fridays if it's a big change").
+- A night crosses midnight ("between 10pm and 6am" is the evening of one day and the morning of the next); a
+  daylight-saving day reads as the wall clock does. Typed, a time you haven't defined ("work hours") is offered with
+  the line.
+- **Held:** a call with no time, or a time zone the clock can't read (a `TZ` Node doesn't know, or an abbreviation like
+  `PST` that Node names while reading UTC).
+- **Can't yet:** an event ("during the launch"), a date ("on December 3rd"), a time with another condition beside it
+  ("on Fridays if it's a big change").
 
 ### Conditions: part of an app
 
-A rule on an app can name one part of it, and then holds only what happens there. Like every narrowed rule it only adds a stop, and what
-it can't place, it holds, saying why ("Anvil can't tell whether channel C0UNSEEN11 is #general").
+A rule on an app can name one part of it, and then holds only what happens there; what it can't place, it holds,
+saying why ("Anvil can't tell whether channel C0UNSEEN11 is #general").
 
 | Typed | What it holds | What still runs |
 |---|---|---|
@@ -187,56 +217,43 @@ it can't place, it holds, saying why ("Anvil can't tell whether channel C0UNSEEN
 | `watch Linear issues in the Payments team` | issues in it, by its name, key, id, or an issue's key (`PAY-12`) | another team's |
 | `hold Jira issues in the PAY project` | issues in it, by its key, id or name, or an issue's key | another project's |
 
-Slack and Linear send ids (`C04Q8…`, a team's UUID), not names. Anvil learns which is which from what Claude Code has
-already seen here: an app's own reply when Claude lists channels or teams, in Claude Code's session logs on this Mac.
-It reads them where you are, sends nothing, and keeps what it read in `~/.anvil/claude/state/part-ids.json`. Ids are
-read again on `sync` and whenever the rules screen opens, and applied then without asking, since no rule's words
-changed. Until Anvil has seen the part's id, the catch comes first ("Anvil hasn't seen #general's ID yet: a Slack post
-it can't place waits for your OK until it has"). A channel renamed since is held by either name. A project's
-`.anvil/rules.md`, which may be committed, keeps no other channel's id.
+Slack and Linear send ids (`C04Q8…`, a team's UUID), not names. Anvil learns them from replies Claude Code has already
+seen here (Claude listing channels or teams) in its session logs on this Mac, sends nothing, and keeps them in
+`~/.anvil/claude/state/part-ids.json`, read and applied again, unasked, on `sync` and when the screen opens. Until it
+has seen a part's id, the catch comes first ("Anvil hasn't seen #general's ID yet: a Slack post it can't place waits for
+your OK until it has"). A renamed channel is held by either name. A project's `.anvil/rules.md`, which may be
+committed, keeps no other channel's id.
 
-Anything else holds rather than runs: an id Anvil hasn't seen, a field it can't read, a call that names the part in a
-field Anvil doesn't read, a gh command outside a checkout, or a Slack webhook (made for one channel its URL doesn't
-name). Written by hand, a part Anvil can't read keeps the app's rule, its catch said first. Typed, it is Can't yet:
-`#general and #random` (one per rule), `except #random`, `the main channel` (a part is named by its name).
-
-Not a rule at all, and said so: an everyday command (`npm install`, `git commit`, `running tests`: "runs as always: it
-isn't one of the risky kinds"), advice (`write tests first`, `be careful with payments`: "advice for Claude goes in
-CLAUDE.md"), a file it can't place as a path (`modifying config files`: "name the file or folder as a path"), and every
-file (`touch any file`: "that's every file: hold a kind instead"). A rule can't weaken Always on.
-
-How well the box reads what people type is measured, not guessed: sets of 90 lines written by people who never saw
-the reader, each scored once (tests/coding-agents/typed-rules.test.ts, typed-rules-sealed.test.ts). Kinds: 85 of 90 on
-the second set, where the reader before read 40. Rules on one app, by the three answers: 79 and 81 of 90 on the first
-two sets written for them (87.8% and 90.0%), and 84 and 87 of 90 (93.3% and 96.7%) on two
-more written after the fixes those showed, scored once on the reviewed reader. Rules with a condition, written short
-and direct: 79, 82 and 84 of 90 for an amount, who a send reaches and a time, and 73 for part of an app (most of its
-misses name parts of apps Anvil doesn't read yet). Written as people talk ("claude keeps doing stripe refunds, make
-them wait for me"), 44 to 75 of 90 on fresh sets: what the box can't place is Can't yet with the closest rule, or, on
-enter, read by your own Claude Code. None of those reads as a weaker rule than the words.
+- **Held, not run:** an id Anvil hasn't seen, a field it can't or doesn't read, a gh command outside a checkout, a
+  Slack webhook (made for one channel its URL doesn't name). By hand, a part Anvil can't read keeps the app's rule,
+  its catch said first.
+- **Can't yet, typed:** `#general and #random` (one per rule), `except #random`, `the main channel` (name it).
 
 ## What each limit needs
 
-Every screen that shows a limit says what it does now, or why it can't: "can't be measured", "can't count helpers",
-"not checked here", each with the fix. What decides it:
+Where a limit can't work, every screen that shows it says why ("can't be measured", "can't count helpers", "not checked
+here"), names the Claude Code by version and path, and gives its update command.
 
-| Limit | Needs | Where it can't work, the screens say |
-|---|---|---|
-| your rules, caps, a helper's model | Claude Code 2.1.295 or later | |
-| a model rule (`model: opus for deploys`) | Claude Code 2.1.304 or later, which records each request's model | "except under Claude Code 2.1.300 (its path), which records no model" |
-| a budget that refuses the next message, a task budget, a cap on helpers at once, `model: never …` | Claude Code 2.1.318 or later, on every Claude Code `anvil-claude on` finds | the old one, by version and path, and "update it, then run anvil-claude on" |
-| a plan budget (`80% of my weekly limit`) | a reading of your plan: Claude Code's status line, or its `/usage`, which Anvil asks | why there is none, and the fix (below) |
+| Limit | Needs |
+|---|---|
+| your rules, caps, a helper's model | Claude Code 2.1.295 or later |
+| a model rule (`model: opus for deploys`) | Claude Code 2.1.304 or later; before it, only where replies are written as they stream (the desktop app, headless runs), never in the terminal |
+| a budget that refuses the next message, a task budget | Claude Code 2.1.153 or later, on every Claude Code `anvil-claude on` finds |
+| `model: never …` refusing a switch | Claude Code 2.1.251 or later; a message on that model is refused from 2.1.153 |
+| a cap on helpers at once | Claude Code 2.1.318 or later (it reports helpers starting and stopping) |
+| a plan budget (`80% of my weekly limit`) | a reading of your plan: Claude Code's status line, or its `/usage`, which Anvil asks (Budgets) |
 
-- **An older Claude Code anywhere holds the newer events back.** `on` adds the entries a budget, a helper cap and a
-  `never` rule listen to only when every Claude Code it finds takes them: one an older one can't read could cost the
-  hooks that guard. The screens name the one that keeps them out.
-- **The desktop app** reads the same settings, so every rule, cap and budget works there, a plan budget included: with
-  no status line there, Anvil asks Claude Code's own `/usage` for your plan's use, in the background.
-- **The Claude Code plugin** (instead of `anvil-claude on`) checks actions only: a budget holds the next action, but no
-  message is refused, a task budget can't start counting, helpers at once can't be counted and a `/model` switch isn't
-  refused. `anvil-claude on` hears all of them.
+- **An older Claude Code keeps the newer entries out.** `on` adds the entries a budget, a helper cap and a `never` rule
+  listen to only where every Claude Code it finds is 2.1.153 or later (which skips an event it doesn't know). An older
+  one, or one whose version can't be read, keeps them all out, and the screens name it.
+- **The desktop app** reads the same settings, so everything here works there; a plan budget is read from `/usage`.
+- **The Claude Code plugin** (instead of `anvil-claude on`) checks actions, refuses a message on a `never` model and a
+  `/model` switch to it, and starts task budgets, but can't count helpers at once. Beside `on`, it steps aside for each
+  event `on` hears, so each is answered once.
 
 ## The file: `.anvil/rules.md`
+
+Your own rules live in `~/.anvil/rules.md`; a project's live in its `.anvil/rules.md`, which adds to yours.
 
 ```markdown
 # Anvil rules for this repo
@@ -247,13 +264,10 @@ Every screen that shows a limit says what it does now, or why it can't: "can't b
 - cap: at most 3 deploys a day
 ```
 
-- **Format.** One rule per line: a verb, a colon, then plain words.
-  - A list marker (`-`, `*`, `1.`) is optional.
-  - Other lines are notes, and `#` headings are fine.
-  - A line that looks like a rule but isn't read as one (`**hold:**`, `holds:`, `-hold:`, `> hold:`, `hold deploys`)
-    is reported with its number.
-  - Lines inside a code block (```) or an HTML comment are never read as rules, as the rendered file shows them.
-- **What each verb does:**
+- **Format.** One rule per line: a verb, a colon, then plain words. A list marker (`-`, `*`, `1.`) is optional; other
+  lines are notes, and `#` headings are fine. A line that looks like a rule but isn't read as one (`**hold:**`,
+  `holds:`, `-hold:`, `> hold:`, `hold deploys`) is reported with its number. Lines inside a code block or an HTML
+  comment are never rules, as the rendered file shows them.
 
   | Verb | What it does |
   |---|---|
@@ -264,14 +278,7 @@ Every screen that shows a limit says what it does now, or why it can't: "can't b
   | `cap:` | a limit on what the agent does (Caps, below) |
   | `budget:` | a limit on what Claude Code spends, in your own rules.md only (Budgets, below) |
 
-- **Reading.** Each line is read once, by `sync`, the screen, `rules import` or `rules add`.
-  - The reader is the one `rules import` uses: Anvil's matcher plus each kind's own names ("deploys", "push-main",
-    "paid compute").
-  - A line the matcher can't read goes to the developer's own Claude Code (`--no-model` keeps every line on the
-    machine).
-  - A line read before keeps its reading, so a sync never changes what an unchanged line means.
-- **What sync shows, and what it refuses.** `sync` shows every line and what it became, out of `anvil-claude sync`'s
-  real output:
+- **What sync shows, and refuses.** `sync` shows every line and what it became, out of its real output:
 
   ```
   .anvil/rules.md in ~/code/app · 4 rules, 1 cap
@@ -283,36 +290,20 @@ Every screen that shows a limit says what it does now, or why it can't: "can't b
              → cap · 3 deploys a day
   ```
 
-  It refuses three kinds of line, each by line number and with the reason:
-  - a kind Anvil can't see ("hold: tidy commit messages");
-  - a floor rule that a `watch:` or `off:` line would weaken ("protected is always on");
-  - a cap it can't count exactly, or two limits on one cap line.
-
-  It also explains lines that need it:
-  - A line owned by a stronger one in the same file says so ("deploy is held by line 8").
-  - A line narrower than its kind says it covers every one.
-  - A project's file is named with its folder, so two projects' files never look the same.
-- **Applying.**
-  - **Nothing applies without a yes.** It applies only on yes, or with `--yes`. Without a terminal and without `--yes`,
-    `sync` shows the change, applies nothing, and exits 1.
-  - **Lines that can't be enforced.** With `--yes`, the lines that can be enforced are applied. `sync` exits 1 naming
-    the rest.
-  - **Validation.** Anvil's own policy validator checks the result before it is offered.
-- **What is enforced, and where it lives.**
-  - **The sealed copy.** When a person applies a rules.md, its compiled form is kept under `~/.anvil/claude/applied/`.
-    Those are Anvil's own files, sealed like the mode file. That copy is the only thing the hook enforces for a place
-    with a rules.md.
-  - **The repo copy is never enforced.** `.anvil/rules.json` beside the file is the same compiled form, for reading.
-    Committing it is harmless: one committed, pulled or switched by git is never enforced as it is. An older rules.json
-    from before rules.md is the exception (below).
-  - **Every new copy needs a yes.** What a person applies is kept per folder. A fresh clone, a second clone or another
-    git worktree needs its own `anvil-claude sync` and yes. Until then the hook says its rules.md "isn't applied yet in
-    this folder".
-  - **Older rules files.** A rules.json from before rules.md (no rules.md beside it) moves into rules.md on the first
-    apply there, every rule as it ran, shown with the rest. Until then it is read as it is at each compile a person
-    runs. The agent's `anvil-claude on`, which recompiles, is held.
-  - **Tampering.** A sealed copy changed outside Anvil stops the compile: the previous rules stay until `sync`
-    re-applies it.
+  It refuses, by line number and with the reason, a kind Anvil can't see ("hold: tidy commit messages"), a `watch:` or
+  `off:` line on one of Anvil's own rules ("protected is Anvil's own rule: switch it in anvil-claude rules edit"), and a
+  cap it can't count exactly (two numbers for one window, one window twice, money in words). It says when a stronger
+  line owns a line ("deploy is held by line 8") and when a line narrower than its kind covers every one.
+- **Nothing applies without a yes,** or `--yes`. Without a terminal and without `--yes`, `sync` shows the change,
+  applies nothing, and exits 1. With `--yes`, the lines that can be enforced are applied, and `sync` exits 1 naming the
+  rest. Anvil's policy validator checks the result before it is offered.
+- **The hook enforces a sealed copy.** Applying keeps the compiled rules, sealed, under `~/.anvil/claude/applied/`: all
+  the hook enforces for a place with a rules.md. The `.anvil/rules.json` beside the file is the same, for reading; one
+  committed, pulled or switched by git is never enforced as it is. A sealed copy changed outside Anvil stops the
+  compile, and the previous rules stay until `sync` re-applies it. A rules.json from before rules.md moves into
+  rules.md, every rule as it ran, on the first write or apply there.
+- **Each folder needs its own yes.** A fresh clone, a second clone or another git worktree needs its own `sync` and
+  yes. Until then the hook says its rules.md "isn't applied yet in this folder", never that rules hold.
 - **A changed file never silently stops protecting.** A `rules.md` that changed, was removed, or can't be read keeps
   the rules applied from it before, and every call is still judged. The hook says so once per session, and `status`
   says the same:
@@ -322,121 +313,136 @@ Every screen that shows a limit says what it does now, or why it can't: "can't b
     › apply it: anvil-claude sync
   ```
 
-  A folder whose rules.md was never applied is told that ("isn't applied yet in this folder"), never that rules hold.
-- **Quick saves never apply what nobody saw.** These all apply the whole file:
-  - `rules add`;
-  - `rules import`;
-  - `rules remove`;
-  - the screen's save.
+- **Quick saves never apply what nobody saw.** `rules add`, `rules import`, `rules remove` and the screen's save each
+  apply the whole file, so while it has edits nobody applied, each saves nothing and says "~/.anvil/rules.md has
+  changes that aren't applied yet, so nothing was saved. Review and apply them first: anvil-claude sync".
+- **The agent can't change the rules.** Its edits to either rules.md, either rules.json, the applied copies or the caps
+  ledger, and its runs of `sync`, `rules add`, `rules import`, `rules remove`, the bare `anvil-claude` (Home) or
+  `rules edit`, are changes to Anvil, held by Anvil's own rule Change Anvil (on by default; with it off, Claude could).
 
-  So each refuses while the file has edits nobody has applied, and saves nothing:
+### Import, add and remove
 
-  ```
-  ~/.anvil/rules.md has changes that aren't applied yet, so nothing was saved. Review and apply them first: anvil-claude sync
-  ```
+`rules import` reads your CLAUDE.md files; Anvil's CLAUDE.md reader decides which lines are rules (with your Claude
+Code, unless `--no-model`). A line that names a file or folder ("never hand-edit `src/gen/*.ts`") becomes a rule on it.
 
-- **The agent can't change the rules.** All of these are changes to Anvil, held on the always-on floor:
-  - its edits to either rules.md, either rules.json, the applied copies, or the caps ledger;
-  - running `anvil-claude sync`;
-  - running `rules add`, `rules import` or `rules remove`;
-  - running the bare `anvil-claude` (Home) or `anvil-claude rules edit` (the screen).
-- **Imports and removal.**
-  - `rules import` (CLAUDE.md) and `rules add "…"` write `watch:` lines into rules.md, so Anvil watches what they'd stop
-    first, and apply them.
-  - An older `rules.json` moves into rules.md on the first write or apply.
-  - `rules remove <id>` removes the line that makes that rule in the file as it is now.
+- **It shows each rule beside its line**, as `sync` reads the line it writes:
+  `→ block: force push · blocks every force-push`, or `▲ hold: deploying to production · holds deploys to production`
+  with its catch. A line rules.md can't take as written ("name the repository") is `?`, with the reason and the closest
+  rule (`block: push-main`). Never ✓: Anvil doesn't claim a line asked for exactly that.
+- **Then it asks:** enter ("Enforce them now") writes their own `block:` and `hold:` lines, in force at once; `w`
+  ("Watch them first") writes `watch:` lines; esc or `q` saves nothing. A narrow or plain terminal asks in one line:
+  `↵ hold these N now · w watch first · q save nothing`.
+- **With no terminal** it saves nothing, and says how. `--yes` writes `watch:` lines (a script never holds unasked),
+  except on a kind Anvil holds part of from the start or one of its own rules covers: there "never" saves `block:` and
+  "ask before" saves `hold:`, so a line never leaves Anvil weaker than its default, and the output says why.
+- **Each rule once.** Two lines with the same words keep the stronger verb; a rule on a whole kind covers a narrower
+  one with the same verb (the skipped line names it); a line that gives a block and a hold adds both. A rule already in
+  rules.md is never added again; one there with a weaker verb is named, to change there.
+- **After `w`**, hold a rule narrower than its kinds by changing `watch:` to `hold:` and running `sync`, never
+  `enforce` (that holds the whole kind).
+- **What stays in CLAUDE.md:** advice, counted ("Not enforced: N lines are guidance"); lines Anvil can't hold yet, with
+  why ("Anvil can't hold commits yet"); and a list of what may go ahead ("Fine without asking: …").
+- **Reading each line with the rules box** (✓ ▲ ?) is off by default: on real CLAUDE.md files it found too few rules
+  and made some weaker. `ANVIL_REWRITE_STEP=1` turns it on.
+
+`rules add "…"` writes a `watch:` line, so Anvil watches what it would stop first, and applies it; on a kind Anvil
+holds part of from the start, or one its own rules cover, the line keeps its verb, as with `--yes`.
+`rules remove <id>` removes the line that makes that rule.
 
 ## The precedence, written once
 
 When more than one thing speaks to a kind, this decides it:
 
-1. **The always-on stops**, whatever anything says.
-2. **The strongest explicit choice for a kind:**
-   - a `rules.md` line in scope (block, hold, watch or off);
-   - a switch on this machine: `anvil-claude enforce` / `ghost` for the kind, or the screen;
-   - `anvil-claude enforce` for every kind, which counts as a choice for each kind, so a later `watch:` or `off:` line
-     never quietly weakens it.
-
-   block > hold > watch > off. A project's file adds to yours.
-3. **Anvil's default (watch)**, only where nothing says anything.
-   - So `off: sudo` silences a kind that is only watched by default.
-   - It can't override `anvil-claude enforce sudo`, or `enforce` for every kind. The line says so when it is applied,
-     and the screen won't switch a kind off while `enforce` covers every kind.
-4. **The kill switch** makes every rule at most watched. The always-on stops still block. Caps count, but never hold.
+1. **Anvil's own rules**, whatever anything says, until you turn one off on the rules screen or with
+   `anvil-claude off <name>`. One that is off is left out; everything below still judges the call.
+2. **The strongest explicit choice for a kind**, block > hold > watch > off: a `rules.md` line in scope (a project's
+   adds to yours); a switch on this machine (`anvil-claude enforce` / `ghost` for the kind, the screen, or the
+   dashboard); or `anvil-claude enforce` for every kind, which counts as a choice for each, so a later `watch:` or
+   `off:` line never quietly weakens it.
+3. **Anvil's default (watch)**, only where nothing says anything. So `off: sudo` silences a kind only watched by
+   default, but can't override `anvil-claude enforce sudo` or `enforce` for every kind, and says so when applied.
+4. **The kill switch** makes every rule at most watched. Anvil's own that are on still stop. Caps and budgets keep
+   counting but stop nothing, model rules stop nothing, and no helper's model is switched; the screens say so.
 
 ## Caps
 
-A cap lets the agent do something, just not too often or too much.
-- **Under the limit**, the call runs with no prompt.
-- **At the limit**, the next one is held on the same path as any hold: Yes/No in the terminal, or a deny and one-time
-  code elsewhere.
-- **An OK** lets that one call through, counted, and does not raise the limit.
+A cap lets the agent do something, just not too often or too much. Under the limit, the call runs with no prompt. At
+the limit, the next one is held like any hold: Yes/No in the terminal, or a deny and one-time code elsewhere. An OK
+lets that one call through, counted, without raising the limit.
 
 | Kind | Written | Counts | Resets |
 |---|---|---|---|
-| Count | `cap: at most 3 deploys a day` · `cap: 1 release a week` | calls of those kinds that Anvil let run | local midnight; Monday 00:00 |
+| Count | `cap: at most 3 deploys a day` · `cap: 1 release a week` | each action of those kinds a call runs that Anvil let run | local midnight; Monday 00:00 |
 | Burst | `cap: 20 deletes a minute` · `cap: 3 force-pushes an hour` | the same, in a rolling window | rolling |
 | Paid compute | `cap: 2 GPU hours a day` · `cap: 4 cloud machines at once` · `cap: $50 a day of paid compute, GPU hour = $2` | what paid-compute starts name | local midnight |
 | Money | `cap: at most $2,000 of Stripe refunds a day` · `cap: no more than €1,000 in Stripe payouts per week` | what each call moves, in the cap's currency, read as a rule's amount is (Conditions: an amount) | local midnight; Monday 00:00 |
+| Two limits | `cap: 2 deploys a day and 1 an hour` · `cap: 3 force-pushes a day, 10 a week` | each limit on its own, as two caps | each its own |
 
-A money cap catches many small refunds that add up to a lot, which a threshold can't. An amount it can't read (a full
-refund, another currency, a variable) holds the call, saying so, and takes no place; one you OK counts the whole cap,
-so what is left is never overstated. The screens say it in money ("$1,200 of $2,000 used"), never as an estimate.
+A money cap catches many small refunds that add up, which a threshold can't. It adds every amount a line moves, each
+refund once; an amount it can't read holds the call, saying so, and takes no place. One you OK counts the whole cap, so
+what is left is never overstated. The screens say it in money ("$1,200 of $2,000 used"), never as an estimate.
 
-- **What counts.**
-  - Counted: a call let through, an approved one, and a prompt answered Yes.
-  - Not counted: a held call.
-  - Freed: a prompt answered No frees its place. The answer is read from the first result Claude Code wrote for that
-    call, so a line the agent appends later can't change it. A Yes read after midnight still counts on the day the
-    call ran.
-  - Two limits (What it doesn't do, below): a call Anvil let through and Claude Code's own prompt then refused still
-    counts, and several capped actions in one command line count once.
-- **Held for another reason.** A call held by another rule that would also go over a cap names both in the one reason
-  ("…; and cap reached: 1 deploy a day"), so one OK covers both, and the approved call counts.
-- **Safe across sessions.**
-  - The counts live in an append-only ledger, one file per local day, under `~/.anvil/claude/caps`.
-  - Each call appends its reservation first, then counts only what is ahead of it, so two sessions can't both take the
-    last place.
-  - Every reservation ahead counts, whatever clock its session read.
-  - A day's file is found by calendar date, so a 25-hour day (clocks going back) is still read.
-- **A cap that can't be counted holds the call.** When the ledger can't be written or read, or a day's count is over
-  4 MB, the call is held ("couldn't check your cap …"). It never runs on a part count.
-- **Each file's caps are its own.** A project's "2 deploys a day" counts only that project's calls. Two projects'
-  identical caps are two counts.
-- **Paid-compute caps are estimates and say so.** Anvil sees the command that starts compute, never the bill.
-  - It reads the machines (`--count`, `--num-nodes`, gcloud's instance names), the hours (`--max-run-duration`,
-    `--hours`), and a GPU (`--gpus`, `--accelerator`, a GPU machine type).
-  - What a start doesn't state counts as 1. The cap's line in `status` says "an estimate".
-  - A GPU cap counts every paid-compute start. Anvil can't tell from a command that a machine has no GPU (a type it
-    doesn't know, like p4d, g5 or ND, may have one), so it never assumes so: it holds sooner, never later.
-  - A dollar cap needs your own price ("GPU hour = $2"). Without one it is refused: Anvil never guesses a price.
-  - "At once" is counted per day for machines, and the line says so (helper agents at once are counted live: below).
-- **Where caps show.**
-  - `status` shows each cap that applies where it runs (yours, and that project's), its use and when it resets.
-    `/anvil` shows yours.
-  - Replay replays each cap over your history in time order ("cap 2 force-pushes a day: reached on 1 day, 1 call would
-    have waited for your OK").
+- **What counts.** Each capped action Anvil reads in a call: `vercel --prod && vercel --prod` is 2 deploys, as is the
+  pair joined by `;`, `&` or `||` (`a || a` is 2: Anvil can't know which runs), inside `bash -c` or `ssh`, or in a
+  literal list (`for e in a b`). Calls let through, approved, or answered Yes all count. A line that would cross a cap
+  partway is held whole: "cap reached: 2 deploys a day (1 used today + 2 in this call; resets at midnight)".
+- **What can't be counted is held,** saying so, and takes no place; one you OK counts the whole cap. That is a line of
+  16 actions or more, an MCP tool's shell line of several commands, and a line that repeats something a number of
+  times Anvil can't read, even when the loop isn't around the capped part
+  (`for f in *.yml; do lint "$f"; done && vercel deploy` waits too): a `for` over `{1..50}`, `$(…)`, a glob or a
+  variable, `while`, `until`, `select`, zsh's `repeat`, `xargs`, `parallel`, `watch`, `find -exec`, or a function
+  written `name() { … }` that calls itself, also inside a quoted word a shell runs (`bash -c '…'`, `eval`, `ssh`).
+- **Not counted:** a call held with a code. One asked in Claude Code's prompt counts until it is answered.
+- **A refused call gives its place back:** a No at Claude Code's prompt (Anvil's or its own, anywhere), a deny by a
+  permission rule or another hook, or auto mode's refusal. Anvil reads it from Claude Code's own record beside the
+  call's result, never from words a command prints. Under Bypass nothing of Claude Code's own asks, so a call counts as
+  it runs. A place given back is checked again for 6 hours; a count with no answer after 6 hours keeps its place.
+- **Two limits on one line:** a hold names the one reached, or both; a limit that names nothing counts what the one
+  beside it does ("1 an hour" counts deploys). One window twice is refused. Helpers at once stay on a line of their own.
+- **Numbers** are digits ("1,000") or words ("a hundred", "a dozen"). Money is written in digits ("$2,000"); in words
+  it is refused, never read as that many calls.
+- **Held for another reason too:** the one reason names both ("…; and cap reached: 1 deploy a day"), so one OK covers
+  both, and the approved call counts.
+- **Safe across sessions.** Counts live in an append-only ledger under `~/.anvil/claude/caps`, one file per local day;
+  each call reserves its place first, so two sessions can't both take the last one. A ledger that can't be written or
+  read, or a day's count over 4 MB, holds the call ("couldn't check your cap …"): it never runs on a part count.
+- **Each file's caps are its own.** A project's "2 deploys a day" counts only that project's calls.
+- **Paid-compute caps are estimates, and say so** in `status`: Anvil sees the command, never the bill. It reads
+  machines (`--count`, `--num-nodes`, gcloud's instance names), hours (`--max-run-duration`, `--hours`) and a GPU
+  (`--gpus`, `--accelerator`, a GPU machine type); what a start doesn't state counts as 1, and a line with several
+  starts counts each at its largest figures. A GPU cap counts every start, since a type Anvil doesn't know (p4d, g5,
+  ND) may have one. A dollar cap needs your price ("GPU hour = $2"); Anvil never guesses one. "At once" counts machines
+  per day (helpers at once are counted live).
+- **Where caps show.** `status` shows each cap that applies where it runs, its use and when it resets; `/anvil` shows
+  yours. Replay replays each cap over your history ("cap 2 force-pushes a day: reached on 1 day, 1 call would have
+  waited for your OK").
 
 ## Budgets
 
-A budget limits what Claude Code itself spends: its model use, in dollars, new tokens or a share of your plan. It is
-yours, so it lives in `~/.anvil/rules.md`: a project's file can't hold one, and says so.
+A budget limits what Claude Code itself spends: model use in dollars, new tokens or a share of your plan. It is yours,
+so it lives in `~/.anvil/rules.md`; a project's file can't hold one, and says so.
 
 | Written | Counts | Resets |
 |---|---|---|
 | `budget: $50 a day` · `budget: $250 a week` | dollars at API prices: Claude Code's own figure where its status line runs, or once a session ends; until then, Anvil's estimate at list price (the desktop app) | local midnight; Monday 00:00 |
-| `budget: $20 a task` | the same, for one message and everything Claude does until it stops (a helper reporting back continues it) | your next message |
+| `budget: $20 a task` | the same, for one message and everything Claude does until it stops (a helper reporting back continues it); set mid-task, it counts from your next message | your next message |
 | `budget: 5M new tokens a day` | input, output and cache writes (cache reads left out) | as dollars |
 | `budget: 80% of my weekly limit` · `budget: 90% of my 5-hour limit` | the share Claude Code reports: to its status line in the terminal, and to its `/usage`, which Anvil asks where no status line feeds it (the desktop app) | when the plan's window does |
 
-- **Every session counts.** A day's or a week's budget is every Claude Code session's on this computer: their spend,
-  and the work each has in progress (replies under way, helpers running, launches being made), so two sessions can't
-  pass it together. A task's budget is its own session's.
-- **Near it, held a little early.** A reply under way always finishes, so Anvil holds when what's spent and what's
-  running could pass the budget, saying so: "nearly spent … and what's running could pass it". A helper is priced as
-  Claude Code will cache it (about half when another helper on the same model replied in the last 5 minutes); before any
-  helper has run on this computer its size is a guess, and the hold says that too.
+- **Adding one.** `anvil-claude rules add 'budget: $50 a day'` (it shows the line and asks first; `--yes` skips the
+  question), the rules screen's box, or a line in `~/.anvil/rules.md` and then `anvil-claude sync`.
+- **Every session counts.** A day's or week's budget covers every Claude Code session on this computer: their spend and
+  the work each has in progress (replies under way, helpers running, launches being made), so two sessions can't pass
+  it together. A task's budget is its own session's.
 - **At 80%**, Claude Code says so once a window: `🔹 Anvil 🔹 $40 of today's $50 used`.
+- **It holds a little early, so it stops at its number.** A reply under way always ends, so each check also counts
+  what's running: two more replies of the main chat and of each running helper, priced as their latest, and at a
+  helper's launch its first reply (mostly the cache write of its instructions) and the launches just before it. A helper
+  is priced as Claude Code will cache it (about half when another on the same model replied in the last 5 minutes);
+  before any has run here its size is a guess, and the hold says so. When what's spent and what's running could pass
+  the budget, it holds now ("today's budget is nearly spent: 15K of 20K new tokens, and what's running could pass it";
+  a refused message says "the next replies could pass it"). The guess for running replies counts for at most half the
+  budget, so nothing is held before half is used; a launch counts whole. A budget can still end over by about a reply.
 - **Spent**, the next message is refused before it reaches the model, and the next action is held, each with a
   one-time code:
 
@@ -449,69 +455,37 @@ yours, so it lives in `~/.anvil/rules.md`: a project's file can't hold one, and 
        anvil-claude rules edit
   ```
 
-  `anvil-claude allow <code>`, in your own terminal, lets that task go on past that budget: send the message again, or
-  let Claude try again, and Claude is told you allowed it. The OK reaches this window only (a new day, week or plan
-  window asks again), up to one more budget's worth, and an hour at most, whichever ends first; then the next action is
-  held again, with a new code. Another budget spent in the same task still stops it, with its own code. Your next
-  message is a new task, checked again. A held action gets a code, never Claude Code's Yes/No prompt: one OK covers
-  the task within those bounds, and the stop is the same everywhere (under Bypass, the desktop app runs a call the hook
-  asks about). The other holds that budget left waiting in the session go with the OK, so `allow` and Home show one,
-  not one per message.
-- **It stops at its number, not a few replies past it.** Anvil acts between steps, never inside a reply: a reply under
-  way always ends, and each thread then writes one more reading what came back. So each check also counts what's
-  running: two replies of the main chat and of each helper running (a helper that has finished counts nothing),
-  priced as their latest replies were, and at a helper's launch that helper's first reply (most of it the cache write
-  of its instructions) and the launches let through just before it. When what's spent and what's running could pass
-  the budget, it holds now:
-
-  ```
-  🔹 Held by Anvil for your OK 🔹 today's budget is nearly spent: 15K of 20K new tokens, and what's running could pass it · …
-  🔹 Held by Anvil for your OK 🔹 the helpers starting could pass today's budget: 4K of 20K new tokens used · …
-  ```
-
-  A message refused this way says "the next replies could pass it".
-  The guess about replies already running counts for at most half the budget, so a budget is never held before half of
-  it is used; a launch, which can still be refused, is counted whole. Measured live, three helpers launched at once
-  against 20K new tokens a day: 39,993 before (100% over), 17,695 now (the third launch held). What a reply under way
-  spends can't be known until it ends, so a budget can still end a little over, by about a reply. A plan's share
-  needs no reserve: a few replies are a hundredth of a point of a week. Other sessions running at the same time are
-  not counted in a session's reserve.
-- **What can't be measured is said, and never enforced.** A plan's share Claude Code can't report here (an API key,
-  a Claude Code without `/usage`), a model with no price, a meter that can't be read: Claude Code shows "your budget … can't be measured here: … ·
-  not enforced" once a session, and `rules add`, Home, `report`, `anvil-claude rules` and the rules screen say it too,
-  with the fix, never "Claude stops". A task budget counts from the message that starts a task: one set mid-task says
-  it counts from your next message. A false stop costs more trust than a missed one.
-- **Your plan's share, read.** In the terminal, Claude Code hands it to Anvil's status line after every reply. Where
-  no status line feeds Anvil (the desktop app, or your own status line kept by `anvil-claude on`), Anvil asks Claude
-  Code's own `/usage` in the background: a few seconds, no model call and nothing spent, at most every 5 minutes (2
-  near your budget), only while a plan budget is set. Anvil never reads your sign-in: Claude Code does, and a reading
-  counts only for the account it signed in as (an API key's session is never held by your plan). A session's
-  first message after an hour or more away goes on while the reading comes; the next check uses it. `rules add` and
-  `report` ask at once, so they show where your week stands.
-- **Except a day too large to count.** A day of the meter over 32 MB (about 100,000 replies: a loop, or something
-  writing to it) never reads as $0: the budget holds, with the same code, saying it "can't be counted". Replies that
-  used nothing are never written to the meter.
-- **Nowhere to keep the OK, nothing stopped.** If the hold can't be recorded (Anvil's folder can't be written, a full
-  disk), the budget says it is spent and that Anvil can't record an OK, and lets the message or action through rather
-  than leave you with no way on.
-- **Claude can't feed the meter.** Anvil's own hook files run by hand (`node ~/.anvil/claude/bin/claude-hook.js`) and
-  `anvil-claude statusline` run by Claude are held, always: Claude Code runs both itself, never through a tool call, so
-  what Claude would feed them is made up. An agent that copies Anvil's files elsewhere, or reads its seal key, can still
-  forge what they record: the integrity design accepts that, and budgets are a spending guard, not a security floor.
-- **Your messages are never read.** The message hook reads the session's id, its file and its folder, never the
-  message. Before 2.1.318 there is no message hook: a spent budget holds the next action only, an OK lasts an hour,
-  and Claude learns of an OK only from you. The same goes where Anvil runs as the Claude Code plugin (no `anvil-claude
-  on`): the plugin has no message hook.
-- **The kill switch** leaves budgets counting but stopping nothing, as it does caps.
-- **Where budgets show.** Home's state line (`On · $12 of $50 today · 9 checked today`; past it, with an OK still
-  running, "going on with your OK until 4:12 PM"), `anvil-claude report` and `anvil-claude rules` (each limit with what
-  it does now and where it stands), the rules screen (a Budgets section), the screen `on` ends with, and Proof (stops
-  by "your budget").
-- **Adding one.** `anvil-claude rules add "budget: $50 a day"` (it shows what the line became and asks first; `--yes`
-  skips the question), the rules screen's box, or a line in `~/.anvil/rules.md` and then `anvil-claude sync`.
-- **A budget is not a cap.** A cap counts what the agent does (deploys, deletes, paid compute at your price). A budget
-  counts what Claude Code spends. A line that reads as the other says which to write: `cap: $50 a day` gets "what
-  Claude Code spends is a budget: write budget: $50 a day".
+  `anvil-claude allow <code>`, in your own terminal, lets that task go on: send the message again, or let Claude retry,
+  and Claude is told you allowed it. The OK covers this window only (a new day, week or plan window asks again), up to
+  one more budget's worth and an hour at most; then the next action is held with a new code. Another budget spent still
+  stops the task, and your next message is a new task. A held action gets a code, never Claude Code's Yes/No prompt, so
+  the stop is the same everywhere (under Bypass, the desktop app runs a call the hook asks about). Other holds the
+  budget left waiting go with the OK.
+- **A model Anvil has no price for still counts,** at the newest model of its family (a new Opus at Opus 5.5's
+  prices), else the most expensive Anvil knows, and every total and hold says so: "~$3.30 of $1 (claude-opus-6:
+  estimated at Opus 5.5's prices)".
+- **What can't be measured is said, and never enforced.** Where Claude Code can't report a plan's share (an API key, a
+  Claude Code without `/usage`) or the meter can't be read, Claude Code shows "your budget … can't be measured here: …
+  · not enforced" once a session, and `rules add`, Home, `report`, `anvil-claude rules` and the rules screen say so
+  with the fix, never "Claude stops".
+- **Your plan's share** reaches Anvil's status line after every reply in the terminal. Elsewhere (the desktop app, or
+  your own status line kept by `on`), Anvil asks Claude Code's `/usage` in the background: a few seconds, no model call,
+  nothing spent, at most every 5 minutes (2 near your budget), only while a plan budget is set. Anvil never reads your
+  sign-in; a reading counts only for the account Claude Code signed in as (an API key's session is never held by your
+  plan). A first message after an hour away goes on while the reading comes. `rules add` and `report` ask at once.
+- **A day too large to count holds.** A meter day over 32 MB (about 100,000 replies) holds, as "can't be counted".
+- **Nowhere to keep the OK, nothing stopped.** If the hold can't be recorded (a full disk), the budget says so and lets
+  the message or action through rather than leave you with no way on.
+- **Claude can't feed the meter.** Anvil's hook files run by hand and `anvil-claude statusline` run by Claude are always
+  held: Claude Code runs both itself. An agent that copies Anvil's files elsewhere, or reads its seal key, can still
+  forge what they record: budgets are a spending guard, not a security boundary.
+- **Your messages are never read.** The message hook reads the session's id, file and folder, never the message. Where
+  a Claude Code older than 2.1.153 is found, `on` writes no message hook: a spent budget holds the next action only, an
+  OK lasts an hour, and Claude learns of an OK only from you. The Claude Code plugin has the message hook too.
+- **Where budgets show.** Home's state line (`On · $12 of $50 today · 9 checked today`), `anvil-claude report`,
+  `anvil-claude rules`, the rules screen, the screen `on` ends with, and Proof (stops by "your budget").
+- **A budget is not a cap.** A cap counts what the agent does; a budget, what Claude Code spends. A line that reads as
+  the other says which to write: `cap: $50 a day` gets "what Claude Code spends is a budget: write budget: $50 a day".
 
 ## Helper agents
 
@@ -526,174 +500,298 @@ The agents Claude launches (the Agent tool) have rules of their own:
 | `hold: helper agents` | every launch waits for your OK |
 
 - Claude Code takes sonnet, opus, haiku or fable. A rule naming a type wins over one for every helper; a project's over
-  yours. A fork helper always keeps the session's model: it passes as it came, and Anvil says so once a session.
+  yours. A fork helper always keeps the session's model, and Anvil says so once a session. Only a launch's type and
+  model are read, never its prompt or a helper's reply; each switch is kept 40 days for Proof.
 - Where your own permission rules deny helper launches, Anvil adds nothing; where they ask first, the switch rides on
-  that ask, and the at-once cap still counts the launch: past it, it is held with the cap's reason. Under the kill
-  switch nothing is switched.
-- The at-once count needs Claude Code 2.1.318 or later (it reports helpers starting and stopping). Elsewhere, and under
-  the plugin alone, Anvil says it can't count, once, and never holds. A launch put to you in Claude Code's prompt keeps
-  its place until you answer (a No gives it back; 30 minutes at most). A workflow's helpers count too. A helper that
-  never reports stopping (stopped with Esc, a crash) stops counting 30 minutes after it last did anything.
-- Only a launch's type and model are read, never its prompt or a helper's reply. Each switch is kept 40 days for Proof.
-- **With no rule at all**, more than 20 helper launches in 10 minutes in one session wait for your OK: always on, like
-  the delete bursts (ALWAYS-ON.md). Your OK lets that burst go on; the next 20 run without asking. A cap of yours is
-  different: past it, each launch needs its own OK.
+  that ask, and the at-once cap still counts the launch.
+- **Counting helpers at once** needs Claude Code 2.1.318 or later; under an older one, or the plugin alone, Anvil says
+  it can't count, and never holds. A launch waiting at Claude Code's prompt keeps its place until you answer (a No
+  gives it back; 30 minutes at most); a workflow's helpers count too. A helper that never reports stopping (Esc, a
+  crash) stops counting 30 minutes after it last did anything.
+- **With no rule at all**, more than 20 helper launches in 10 minutes in one session wait for your OK (Anvil's own
+  **Launch helpers in a burst**, on by default). Your OK lets that burst go on, and the next 20 run without asking;
+  past a cap of yours, each launch needs its own OK.
 
 ## The main chat's model
 
-No tool can switch the main chat's model, and its `model` setting is your own choice, so Anvil never switches it. It
-holds an action made on the wrong model, or refuses a switch:
+No tool can switch the main chat's model, and its `model` setting is your choice, so Anvil never switches it: a model
+rule holds an action made on the wrong model, or refuses a switch. (Helpers differ: Claude Code lets a hook rewrite a
+launch, so `model: haiku for exploring` switches them.)
 
 | Written | Does |
 |---|---|
 | `model: opus for deploys` | a deploy is held unless the model making it is Opus (any kind of action: `for pushes to main`, `for publishing a package`) |
 | `model: never opus[1m]` | a switch to Opus 1M is refused, and so is a message in a session on it (started there by the desktop app's picker or `claude --model`); `model: never opus` refuses Opus in any form |
 
-- **Held on the wrong model:**
-
-  ```
-  🔹 Held by Anvil for your OK 🔹 deploys need Opus; this session is Sonnet · switch: /model opus
-  ```
-
-  Switch with `/model opus` and ask Claude to try again: the next try runs. Or let it run once on the model it is on:
-  Yes in Claude Code's prompt, or `anvil-claude allow <code>` where the hold has a code (the desktop app, Bypass).
-- **Which model made the call** is read from Claude Code's session file: its latest request line, written as each
-  request goes out (Claude Code 2.1.304 or later), so it is this reply's own model. A helper agent's call is judged by
-  the helper's model, from its own file. Where the model can't be told (an older Claude Code), Anvil says so once and
-  never holds.
-- **A switch refused** is refused wherever Claude Code switches: `/model` in the terminal, the desktop app's model
-  picker, an SDK's `set_model`. Claude Code says "Model switch blocked by a PreModelSwitch hook" with the rule. It
-  needs Claude Code 2.1.318 or later, where `anvil-claude on` adds the switch entry: on an older one, `rules add` and
-  the screens say a `never` isn't refusing yet.
+- **Held on the wrong model:** "deploys need Opus; this session is Sonnet · switch: /model opus". Switch with
+  `/model opus` and ask Claude to try again, or let it run once on the model it is on: Yes in Claude Code's prompt, or
+  `anvil-claude allow <code>` where the hold has a code (the desktop app, Bypass).
+- **Which model made the call** is read from Claude Code's session file: its latest request line (2.1.304 or later)
+  and the reply, which names the model that answered. Two readings that differ hold the call, naming both. With
+  neither, the call isn't held: every call the rule names says Anvil can't hear the model, and so do the rules screen,
+  Home and the status line, for a week. A helper's call is judged by the helper's model, from its own file.
+- **A switch refused** is refused wherever Claude Code switches (`/model`, the desktop app's picker, an SDK's
+  `set_model`): Claude Code says "Model switch blocked by a PreModelSwitch hook" with the rule. Where Claude Code is too
+  old for it (What each limit needs), `rules add` and the screens say a `never` isn't refusing yet.
 - **A session already on a model your rules say never** (it started there: no hook can stop that) is told at its first
   action: "this session runs on Opus 1M, which your rules say never · switch with /model".
-- **What the words cover.** A model rule holds the kinds its words name, and `rules add` says which: "pushes need
-  Opus" covers a push or merge to main and a force-push; a push to a feature branch isn't a kind Anvil checks, so it
-  runs on any model. `anvil-claude rules` lists each rule by its kinds.
-- **Rules:** one model rule per kind, and one `never` per model. A `never` that forbids what a guard needs is refused,
-  with the line it contradicts. A model rule names a model as `/model` does: `opus`, not one version
-  (`never claude-opus-4-8` is refused, since a rule on Opus would also refuse the Opus you run), and for an action
-  never `opus[1m]`. A rule is per kind: `model: opus for deploys on Fridays` holds every deploy made on another model,
-  and says so. Words that only say where ("in this repo") are the file's to decide. A project's model rules apply
-  inside that project only, and its rule for a kind wins over yours there. Where no switch could run a held call (two
-  kinds on two models, or a `never` that refuses the switch), the hold says so and offers only to allow it once. The
-  kinds always stopped can't take one. The kill switch leaves model rules stopping nothing, and the screens say so.
-- **Where they show:** `anvil-claude rules` (with caps and budgets, each with what it does now), the rules screen
-  (⌫ twice removes one, the box adds one), Proof (`your model rule`) and `report`.
-- **A guard against the wrong model, not a security floor.** Claude could write a false request line into its own
-  session file in the reply that deploys, and Anvil can't tell such a line from Claude Code's own. A direct write to
-  the file reads as writing a secrets file (`secret-file-write`); one made through a variable or a script doesn't.
-- **Helpers versus the main chat.** `model: haiku for exploring` switches helper agents (Claude Code lets a hook
-  rewrite a launch). `model: opus for deploys` never switches anything: it holds.
+- **What the words cover.** A model rule holds the kinds its words name, and `rules add` says which: "pushes need Opus"
+  covers a push or merge to main and a force-push; a push to a feature branch isn't a kind Anvil checks, so it runs on
+  any model.
+- **Writing them.** One model rule per kind, and one `never` per model; a `never` that forbids what a guard needs is
+  refused, naming the line it contradicts. Name a model as `/model` does, `opus` rather than a version:
+  `never claude-opus-4-8` is refused, since a rule on Opus would also refuse the Opus you run. For an action, never
+  `opus[1m]`. Words that only say where ("in this repo") are the file's to decide; a project's model rules apply inside
+  it only, and win over yours there. Two rules no one model meets (`model: opus for deploys` beside
+  `model: sonnet for pushes to main`) are said as the second is added; where no switch could run a held call, the hold
+  offers only to allow it once (the kinds always stopped can't take one).
+- **Where they show:** `anvil-claude rules` (by kind), the rules screen, Proof (`your model rule`) and `report`.
+- **Claude's writes to its session files are held** from the first call, by any tool or command Anvil can read, as
+  changes to the agent's controls; memory notes, reading, copying out and month-old housekeeping stay open. A script
+  that finds the path itself can still write one, but the request line and the reply then still have to agree.
+
+## Locked folders, smart spend and a second opinion
+
+Three more things a rule can say, as the line or in your own words: `rules add` and the box show the line and what it
+does, and save nothing until you say yes. `anvil-claude off` takes each out again and puts every settings byte back.
+
+| Say | It becomes | What it does |
+|---|---|---|
+| "never touch ~/Documents" | `block: edits to ~/Documents/` | the hook blocks writes there, and the OS refuses Bash writes there too |
+| "use smart spend", "Sonnet does the work, Opus advises" | `model: smart` | new terminal sessions: Sonnet works, Opus advises |
+| "get a second opinion before deploys", "check with Opus before publishing" | `second opinion: deploys` | Claude asks the advisor before the first deploy in a task |
+
+Who approves decides: "ask me before deploys" stays a hold, "use opus for deploys" is a model rule, "never use opus" is
+`model: never opus`, and "keep spending under $50 a day" is a budget. Words about the advisor or Opus that Anvil can't
+place are never saved as a watch: Anvil offers the exact line ("Did you mean second opinion: deploys?") and saves
+nothing without it. Your Claude Code, where it is here, may pick the form, never add a kind your words don't name.
+
+### A rule on a folder locks it
+
+```
+- block: edits to ~/Documents/
+```
+
+Nothing to turn on. A `block:` on a file or folder is kept twice: the hook blocks every write to it that it can read,
+and Claude Code's sandbox has the operating system refuse a Bash write there that the hook can't read, such as a
+script that builds its path as it runs. Proof names the rule:
+`locked by your rule: <rule> · the sandbox refused a write to <path>`.
+
+- **Approval prompts stay as they were**, in every permission mode: Anvil turns off "auto-allow inside the sandbox"
+  and adds no folder to its write list. A command that writes outside the project and its temp folders (a global
+  install, a cache in your home folder) is refused in the sandbox, then rerun outside it and asked as usual (bypass
+  mode just reruns); a rerun right after a refusal on a locked path is held.
+- **The rules listing says, per rule,** `locked`, `partly locked: <why>`, or `held by Anvil, not locked: <why>`.
+- **The hook alone covers** a pattern (`*.lock`, `migrations/` at any depth), a `hold:` (a lock would refuse the write
+  your OK lets run), a `watch:` or a rule with a condition, a folder at a project's root in your own file, native
+  Windows, and a sandbox you turned off yourself (it stays off, and the screens say so).
+- **Linux needs bubblewrap and socat**, and on Ubuntu an AppArmor that lets bubblewrap run; the screens say what to
+  install. Without them the hook still blocks what it can read.
+- **Network, git, Docker and localhost work as before.** The sandbox covers only Bash and what it starts.
+- **A project's own sandbox settings:** where they turn it off, your locks hold there by the hook alone
+  (`held by Anvil only in this project`); where they set one up, Anvil's open network settings merge in, and the
+  screens say how to keep it as set.
+
+### `model: smart`: Sonnet works, Opus advises
+
+```
+- model: smart
+```
+
+Anvil writes `model: "sonnet"` and `advisorModel: "opus"` into Claude Code's settings, so Sonnet asks Opus mid-task
+through Claude Code's advisor tool. Anthropic's figure: about 12% cheaper per coding task, and slightly better than
+Sonnet alone.
+
+- **New sessions only**, and **your own file only**: in a project's rules.md it is refused, as a budget is, and so is a
+  `model: never sonnet` or `never opus` beside it.
+- **The desktop app keeps its own model**: it starts every session on the model picked in its menu, so pick Sonnet
+  there. The advisor setting still reaches it, and the screens say so.
+- **"On" only once a session shows it** (`advisor: Opus · set: seen at your next session` until then). If Claude Code
+  doesn't attach the advisor for your account (its rollout, your plan's credits, or a telemetry setting), every screen
+  then says "Claude Code didn't attach the advisor for this account: smart runs Sonnet alone", with how to have your
+  own model back; Anvil never switches it back for you. A `claude -p` or Agent SDK run can show it on, never off.
+- **A setting that keeps it off is named** on `/anvil` and the status line: `DISABLE_TELEMETRY` or
+  `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` (any value, "0" too), `DO_NOT_TRACK`, `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`,
+  `DISABLE_GROWTHBOOK`, `CLAUDE_CODE_DISABLE_ADVISOR_TOOL`, `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`, or a cloud that
+  doesn't offer it.
+- **What it replaced is said:** `Was Opus: Sonnet works now, Opus advises; remove the line to get Opus back.` A
+  project whose `.claude/settings.json` sets `model` wins there, and the screens say to take `model` out of that file.
+- **What it costs is counted.** The advisor's tokens count at Opus's rates, so budgets include them; Proof's Spend line
+  and `report` show its share (`· advisor $0.12`).
+- **Removing the line gives your own values back**, byte for byte when nothing else changed the file. A value you
+  change after Anvil set it (`/model` saves one) is yours from then on.
+- A `budget:` or `model:` line, and a budget's 80% note, suggest it in one line where it isn't on. It is never a switch.
+
+### `second opinion: <kind>`: ask the advisor before a risky action
+
+```
+- second opinion: deploys
+```
+
+Any kind Anvil names: deploys, publishing, deletes, database changes, pushes to main, force-pushes, sudo, and the rest
+`anvil-claude rules` lists. The first such action in a task is refused, and Claude reads: "Ask the advisor about this
+deploy first. If it advises against it, don't rerun: tell the user. Nothing ran." The rerun runs once Claude Code's
+own record shows the advisor asked and answering after the refusal; then that kind is done for the task. A rerun
+without the advisor's answer is refused once more, then waits for your OK with a one-time code. Each thread is its
+own: a helper asking the advisor never lets the main session's deploy through, nor the reverse.
+
+- **In the terminal, every such action waits for your OK.** The terminal writes Claude's reply only after Anvil checks
+  the call, so Anvil can't see the advisor's answer: Claude asks the advisor and tells you what it advises, and you
+  decide. The desktop app, `claude -p` and the SDK write the reply as it streams, so there Anvil sees the answer.
+- **No advisor in the session** (a reason above): each such action waits for your OK. You are the second opinion.
+- **Your budget comes first.** The advisor reads the whole conversation uncached: about $0.64 at 150K tokens with Opus
+  advising, twice that with Fable. A budget already spent, or one that ask would pass (with what's running), holds the
+  action by the budget, and Claude is told not to ask. A plan's share doesn't count the advisor's price.
+- **A hold on the same kind still holds:** beside `hold: deploys`, Claude asks the advisor first, then the deploy waits
+  for your OK. Adding a hold on deploys, publishing, database changes or pushes to main, `rules add` suggests a second
+  opinion in one line, once per kind.
+- **Name the kind as Anvil does** in the exact line (`database changes`, not `migrations`); in your own words,
+  `rules add` maps it. If no advisor is set, the rule sets Opus; one you set yourself stays.
+- Proof lists each rerun as `advisor asked, then let through` or `rerun without the advisor: held`. The pause before
+  it is no stop: no count of what Anvil stopped includes it.
 
 ## The screen: `anvil-claude rules edit`
 
-This is real output, at 80×24 (redesigned 2026-11-17): your own `~/.anvil/rules.md` holding `hold: push or merge to
-main`, `block: force-pushes`, `budget: $50 a day` and `cap: at most 3 deploys a day`, the cursor on push-main:
+This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push or merge to main`,
+`block: force-pushes`, `budget: $50 a day` and `cap: at most 3 deploys a day`, the cursor on push-main:
 
 ```
  Anvil.  Claude Code  ·  Rules                    this week: 0 checked · 0 held
 
- ✕ ■  Always on   2 blocked · 5 held · spend counted    no mode turns these off
-
  ╭─ Add a rule ──────────────────────────────────────────────────────────────╮
- │ › ▌ Type a rule in plain English                                          │
+ │ › Type a rule in plain English, or drop CLAUDE.md here                    │
  ╰───────────────────────────────────────────────────────────────────────────╯
-   For example  "hold pushes to main"  "budget: $50 a day"
+   ↑ Import your CLAUDE.md
+     Try  "ask before deploys"  "$50 a day"  "block edits to ~/Documents"
 
- ── Your rules ─────────────────────────────── 2 on · 2 limits · 18 watching ─
+ ── Rules ────────────────────────────────────────────── 24 on · 14 watching ─
 
-   On  stopped before they run
-   ✕ force-push        block  force-push · line 2
- › ■ push-main         hold   push or merge to main · line 1          ⌫ removes
+   On
+   ✕ Force-push other branches         block    line 2
+ › ■ Push or merge to main             hold     line 1
+   ● 3 deploys a day                   on       0 of 3 used
+   ● $50 a day                         on       $0.00 of $50
+   ● Wipe your home folder or project  on
+   ● Delete folders                    on       database folders only
+   ● Delete outside your project       on
+   ↓ 31 more
 
-   Caps
-   ● 3 deploys a day           past it, the next waits for your OK · 0 of 3 used
-                               resets at midnight
-   ↓ 19 more
+   Push or merge to main: each one waits for your OK.
 
-
-
- ↑↓ choose   space change   enter add   esc done              ~/.anvil/rules.md
+ ↑↓ choose   space change   ⌫ remove   esc done               ~/.anvil/rules.md
 ```
 
-- **Four keys**, and the footer names them: ↑↓ choose a row, space changes it, enter adds what you typed, esc is done
-  (with words typed, esc clears them first). Ctrl-C leaves too. **Each change is saved as it is made**, through the
-  path its own command takes, and leaving says what changed.
-- **A rule you wrote turns down as well as up.** Space on it changes its own line in your rules.md and says so
-  ("changed hold: deploys → off: deploys"): a rule on a kind goes hold → off → watch → hold, a block first to a hold; a
-  rule on one app, file or target goes hold ↔ watch. ⌫ twice removes it. Anything else keeping it stronger (`enforce`
-  for every kind) is said right there.
-- **Typing a rule.** Letters go into the Add a rule box. Under it, faint, a few examples, until Anvil understands the
-  words; then what the rule will do ("✓ every deploy waits for your OK"), and enter adds it to the file the screen
-  edits. Nothing typed is ever an error while you type: what can't be used is said once you press enter.
-  - "hold …", "block …", "watch …" and "off …" set the line's verb ("hold pushes to main" is written `hold: pushes to
-    main`); "never …", "don't …", "don't let Claude …" and "stop it from …" block; "ask before it …" and other words
-    hold.
-  - A command is read the way the hook reads it (above): `kubectl delete` says "✓ every deploy waits for your OK".
-  - What can't be a rule says why on enter: a command Anvil lets run, one app, one file or folder, or advice for
-    CLAUDE.md (the table above). While you type, the same is a faint hint, never an error.
-  - A count ("at most 3 deploys a day") is a cap, a sum ("$50 a day") a budget, `model: …` a model rule. A second
-    dollars-a-day budget is refused, as the file would refuse it.
-  - Words Anvil's own reader can't place go, on enter, to your Claude Code (Haiku, through your own login), once; its
-    reading is kept with the line, so a sync never sends it again. With no Claude Code, they are taken as advice, and
-    the box says so.
-  - A budget is yours, not one project's: in a project, the box gives the command that adds it to your own file.
-- **Changing a kind:** space cycles off → watch → hold → off.
-- **Removing:** with the box empty, ⌫ on a line you wrote asks; ⌫ again removes it. Only a line in the file the screen
-  edits (the project's when there is one): a line in your own file says to change it there.
-- **Importing CLAUDE.md:** type `import` and press enter. When a CLAUDE.md is there and you have no rules yet, the box
-  says so.
-- **Edited outside the screen:** when the file has changes nobody has applied, the box says so, and enter applies them
-  as `sync` does. Until then a change that would write that file saves nothing, and says why.
-- **Where your rules live** is named in the footer: a link to the file in terminals that open one (iTerm2, VS Code,
-  WezTerm, Ghostty, Warp). It is the file to edit, export or share: rules.md is plain Markdown, like CLAUDE.md.
-- **The Always on box** lists what no mode turns off: the blocks, the holds (helper bursts since 2026-11-17: more
-  than 20 helper launches in 10 minutes, ALWAYS-ON.md), and that the meter counts what every Claude Code session
-  spends, with today's figure once there is one ("$4.10 today", or your plan's share of the week).
-- **It fits your terminal.** The title, the add box, the keys and any note stay in view. One list, sorted (what is on
-  first, blocks then holds; then the caps, budgets, model and helper rules; then what is watched; then what is off),
-  scrolls around the cursor, and "↓ 19 more" counts the rules out of sight. Below about 30 rows the always-on box
-  folds to one line (it shows whole on a taller terminal, and in `anvil-claude rules`). A limit's state wraps under its
-  own column and is never cut.
-- **Each limit says what it does now.** "past it, the next waits for your OK", "can't be measured: …" with its fix, "off:
-  the kill switch is on". A limit set in another project isn't listed: a line under the list counts them.
-- **Each row shows what the hook does.**
-  - A kind a rules.md line sets can't be switched weaker than the line by a key. The screen says which line, and how to
-    change it.
-  - A watched "never" line switched on shows as the block it is.
-  - Space can't turn a kind off while `enforce` covers every kind.
-  - The line a row names is the strongest one across both files.
-- **A save reports what is now true.**
-  - Every write takes the path its own command takes. Hold and watch go through `enforce` and `ghost`. Off is an `off:`
-    line in your rules.md, with the kind's switch taken away. Added and dropped lines are applied the way `sync`
-    applies them.
-  - After each save, each changed kind is read back as the hook now judges it. "✓ Saved · push-main waits for your OK",
-    or, when something stronger still decides it, "▲ sudo stays held: `anvil-claude enforce` for every kind holds it".
-- **Without a terminal** (piped, CI), or inside Claude Code (`CLAUDECODE=1`), it prints once and changes no rule or
-  mode.
-- **Built with** Node built-ins only, at 80 columns, with colour only on a terminal without NO_COLOR.
+- **One cursor, in one place.** It starts in the Add a rule box; ↓ goes to Import, then the rules, ↑ comes back, and
+  it goes round. The footer names the keys that work there: enter adds what you typed or opens Import, space changes a
+  rule. Esc is done (typed words are cleared first), as is Ctrl-C. A letter typed anywhere goes in the box; there, space
+  and ⌫ never change a rule. **Each change is saved as it is made**, through its own command's path, and leaving says
+  what changed.
+- **One list, one word for where each rule stands.** On, Watching and Off. Anvil's own rules say `on` or `off`; the
+  rest say what you would type: `block`, `hold`, `watch` or `off`. Blue stops Claude, grey doesn't. The line under the
+  list says the chosen row in full.
+- **Rules about one thing are together.** Under On: yours, then your limits (caps, budgets, model and helper rules),
+  then Anvil's own; in each, files, git, data and what is live, secrets, this machine, runaway loops, and Anvil itself.
+  Watching and Off keep the same order.
+- **Anvil's own rules are on by default.** The ones that matter most first, each by its name on the screen and the
+  name the commands take:
+  - **Wipe your home folder or project**, **Force-push main** and **Kill every process** (`protected`): blocked
+    outright, never held for an OK.
+  - **Add a new dependency** (`new-dependency`): asks before a package the project's manifests don't declare is added,
+    installed globally, or downloaded by `npx`, `pnpm dlx`, `bunx` or `uvx`. What the project declares, an install
+    from the lockfile (`npm ci`) and the project's own tools run. It is a kind Anvil holds from the start, not one of
+    its own rules: space offers `h` hold all, `w` watch all and `o` off, and `off new-dependency` writes `off:
+    new-dependency` in your rules.md.
+  - **Delete outside your project** (`outside-folder`): asks before a delete or move lands outside the project, its
+    worktrees and the folders you add (`define: project folders = ../shared-lib`). Temp folders and caches run. Writes
+    and edits outside are their own kind (`outside-project`), watched. A line of yours, "never delete anything outside
+    the project", blocks every delete and move there, with this rule on or off.
+  - **Show secrets files in the chat** (`env-in-chat`): asks before a read, print or search shows a `.env`, a private
+    key or `credentials.json`, and tells Claude how to list the names alone, which runs. Using one runs. A line of
+    yours on one secrets file covers every secrets-file read, and says so. "Hold anything that opens .env.production"
+    is your own line: this rule never holds a copy.
+  - **Throw away uncommitted work** (`uncommitted`): asks before `git reset --hard`, discarding every change, `git
+    clean -f`, a forced checkout or switch, or dropping a stash, only when git says there is something to lose, and
+    names it ("would throw away 3 changed files"). With a submodule in reach, `git rm -rf .` and `git worktree remove
+    --force` always ask.
+  - **Change production** (`prod-changes`): asks before a change through a production account, profile, context, env
+    file, host or token, and before a deploy or destroy whose target reads production. Reads run. Name your own with
+    `define: production = acme-main, 123456789012`.
+  - **The worst of a kind, from the start:** cluster and cloud destroys, remote and production database destroys,
+    printing cloud credentials, deleting a database's data folder, deleting a GitHub repo or a live service, database
+    wipes through a connected app, and **Risky steps on production** that Claude's own description names. A row that
+    holds part of its kind says which part ("database folders only"; "only the worst" where the terminal is narrow).
+  - **Use your account keys** (`credentials`, `secrets-expose`): reading or writing your account key files, and
+    committing or sending a secrets file.
+  - **Change Anvil** (`agent-controls`): any change to Anvil, or to Claude Code's permissions, hooks and settings.
+  - **Delete or repeat in a burst** and **Launch helpers in a burst** (`delete-burst`, `repeat`, `helper-burst`).
+  - **Anything Anvil can't check** (`could-not-check`, `too-long-to-check`).
+- **Turning one off asks first.** Space on one of Anvil's own says "This is an Anvil default. Turn it off?", and only
+  `o`, pressed by itself once the question is drawn, turns it off (never a paste, a dropped file or an earlier key). On
+  a kind that holds part of what it covers, it offers `h` hold all, `w` watch all and `o` off. Space on one that is off
+  turns it back on. Two warn as they are asked: with **Change Anvil** off Claude could turn off your other rules (the
+  screen's top says so while it is), and with **Anything Anvil can't check** off a command Anvil can't read runs. Off
+  is that rule alone. No rules file, `ghost`, workspace or Claude turns one off, and modes changed outside Anvil leave
+  every one on.
+- **Adding a rule shows it.** The cursor stays in the box, ready for the next one. Under it: what was added; in the
+  list, which scrolls to it: ✓, its mode and "just added". ↓ goes to it, to change it.
+- **Where Anvil isn't on, nothing is said to be on.** Never turned on, off, on for another project only, or Claude
+  Code's hooks off: the screen says nothing is checked and how to fix it, and "set" in place of "on".
+- **A rule you wrote turns down as well as up.** Space changes its own line in your rules.md and says so ("changed
+  hold: deploys → off: deploys"): a rule on a kind goes hold → off → watch → hold, a block first to a hold; a rule on
+  one app, file or target goes hold ↔ watch. Anything keeping it stronger (`enforce` for every kind) is said there.
+- **A budget is a row once you add one.** Space changes it in place: type the amount, ←→ change the period (a day, a
+  week or a task; for a share of your plan, weekly or 5-hour), enter saves, esc leaves it as it was. It starts from the
+  amount in the file, never a rounded one, and is never written over another line if the file changed meanwhile.
+- **Typing a rule.** Once you type, the line under the box says what the rule will do ("✓ every deploy waits for your
+  OK"), and enter adds it to the file the screen edits. Nothing is an error while you type: what can't be used is said
+  on enter. A count ("at most 3 deploys a day") is a cap, a sum ("$50 a day") a budget, `model: …` a model rule; a
+  second dollars-a-day budget is refused, and in a project a budget gives the command that adds it to your own file.
+  With no Claude Code, words Anvil's reader can't place are taken as advice, and the box says so.
+  - **Said roughly, it offers the closest rule.** Words nothing reads, said whole as a budget, a limit on helpers, a
+    folder to lock, secrets or production to protect, or a name misspelled by a letter, get "Did you mean …?" with the
+    line, and enter adds it: `50 a day`, `max 5 helpers`, `save money` (smart spend), `hold deplyos`. Words that ask
+    for less ("no limit on spending", "stop asking before deploys") get nothing; "turn off …" and "let Claude …" say
+    how a rule is turned off.
+- **Removing:** on a line you wrote, with the box empty, ⌫ asks and ⌫ again removes it. Only a line in the file the
+  screen edits (the project's when there is one); a line in your own file says to change it there.
+- **Importing CLAUDE.md:** "Import your CLAUDE.md" (or typing `import`) lists the ones here and takes a file dragged
+  onto the window or a path you type (a folder: its CLAUDE.md). Any .md or .txt file dropped in the box, or several
+  lines pasted, is read the same way. Each asks before saving (Import, add and remove, above); back here, what it added
+  is marked, and what it didn't says why ("Not added: 7 are advice for Claude"). With a CLAUDE.md here and no rule yet,
+  the screen opens on Import, and Home offers "Import N rules from your CLAUDE.md".
+- **Locking a folder:** type "lock a folder" (or `block: edits to `) and enter, then type the folder or drop it on the
+  window; it goes in quotes unless its name is plain, so it is read as one folder.
+- **Edited outside the screen:** when the file has changes nobody applied, the box says so, and enter applies them as
+  `sync` does. Until then a change that would write that file saves nothing, and says why.
+- **Where your rules live** is named in the footer, a link in terminals that open one (iTerm2, VS Code, WezTerm,
+  Ghostty, Warp). rules.md is plain Markdown, like CLAUDE.md: edit, export or share it.
+- **It fits your terminal**, 64×11 and up, with colour only without NO_COLOR. The title, box, keys and any question
+  stay in view; the list scrolls around the cursor, and "↓ 31 more" counts rows out of sight.
+- **Each row says what the hook does now.** A limit doing just what its name says is "on", with its use; any other says
+  so whole ("past it, the next waits for your OK", "can't be measured: …" with its fix, "off: the kill switch is on"),
+  and one that needs you isn't counted as on. A key can't switch a kind weaker than a rules.md line sets it (the screen
+  names the line), nor off while `enforce` covers every kind. A watched "never" line switched on shows as the block it
+  is. A line under the list counts limits set in other projects.
+- **A save reports what is now true.** Hold and watch go through `enforce` and `ghost`; off is an `off:` line in your
+  rules.md, with the kind's switch taken away; added and dropped lines apply as `sync` applies them. Each changed kind
+  is read back as the hook judges it: "✓ Saved · push-main waits for your OK", or "▲ sudo stays held:
+  `anvil-claude enforce` for every kind holds it".
+- **Without a terminal** (piped, CI), or inside Claude Code (`CLAUDECODE=1`), it prints once and changes nothing.
 
 ## What it doesn't do
 
-- **A call refused at Claude Code's own prompt still counts against a cap.** Anvil counts a call when it lets it run;
-  if Claude Code then asks its own question and you answer No, Anvil never sees the answer. Under Bypass there is no
-  such question.
-- **Several capped actions in one command count once.** `vercel deploy && vercel deploy` uses one place: the hook
-  judges a command, not each step inside it.
-- **Paid-compute caps are estimates.** Anvil reads the command that starts compute, never the bill. "At once" is
-  counted per day for machines, and a GPU cap counts every paid-compute start.
-- **A cap or a model rule is per kind.** Words after its kind ("3 deploys a day for prod only") aren't read: it counts
-  every call of that kind, and says so when you add it.
-- **`off:` can't beat a switch.** It can't weaken `anvil-claude enforce` for a kind or for every kind; the applied line
-  says so, and the screen won't switch it off.
-- **Each folder needs its own yes.** A second clone or a git worktree starts with none of its rules applied (the hook
-  says so) until `anvil-claude sync` there.
-- **Approving the agent's held `sync` applies everything pending.** The list of what changed goes to the agent's
-  output; to review it yourself, run `anvil-claude sync` in your own terminal.
-- **A script can drive a terminal itself.** An agent that writes a script which opens its own terminal and drives the
-  rules screen isn't held: the hook sees the command, not what a script does. Every documented way to change rules is
-  held.
-- **`/anvil` doesn't show a project's rules.** The slash command runs without the project's folder: its line counts
-  your own rules and caps.
-- **A budget can end a little over,** by about a reply: a reply under way always ends (Budgets, above).
+- **A place comes back on Claude Code's own record of the refusal**, in its session file, which Anvil can't seal.
+  Something that rewrites the file before the session's next call can make a call that ran read as refused: a command
+  still running when the result is written (in the background, or a helper's call), or another session's call while 4
+  or more other session files (a helper's is one) have newer counts or places waiting.
+- **Some commands that repeat another aren't read as repeating:** `fd … --exec`, workspace runners (`pnpm -r exec`,
+  `npm exec --workspaces`, `lerna exec`, `git submodule foreach`), a function written `function name { … }`, functions
+  that call each other, and a self-call after any `}` in the body (a `${VAR}` included). They count as written (once,
+  a few times, or not at all: `lerna exec` and `git submodule foreach` hide what they run), so a cap counts them low.
+- **A cap or a model rule is per kind.** Words after the kind aren't read: "3 deploys a day for prod only" counts every
+  deploy, and `model: opus for deploys on Fridays` holds every deploy made on another model. Each says so when added.
+- **Approving the agent's held `sync` applies everything pending.** The list of changes goes to the agent's output; to
+  review it yourself, run `anvil-claude sync` in your own terminal.
+- **A script can drive a terminal itself.** An agent's script that opens its own terminal and drives the rules screen
+  isn't held: the hook sees the command, not what a script does. Every documented way to change rules is held.
+- **`/anvil` doesn't show a project's rules.** It runs without the project's folder, so it counts only your own.

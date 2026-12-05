@@ -2,6 +2,38 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.10.0 — five new rules on by default, and your CLAUDE.md read as rules
+
+Anvil's own rules are on by default, and only you can turn one off. Five are new, chosen from what people deny most in
+public Claude Code setups. Each was measured on real history first and asks fewer than 0.2 times per 100 calls.
+
+- **New packages wait for your OK** (`new-dependency`). A package the project doesn't declare, a global install, or an
+  `npx` download of one. What the project declares installs as always.
+- **Deletes outside your project wait** (`outside-folder`). Temp folders and caches run; your worktrees and the
+  folders you add count as the project.
+- **Your `.env` stays out of the chat** (`env-in-chat`). A read, print or search that would show a `.env`, a private
+  key or `credentials.json` waits; using one, or listing its names, runs.
+- **Uncommitted work is kept** (`uncommitted`). `git reset --hard`, `git clean -f`, dropping a stash: Anvil asks git
+  first and holds only when something would be lost, and says what.
+- **Production stays off-limits** (`prod-changes`). A change through a production account, profile, context, env
+  file, host or token waits; reads run. Name yours with `define: production = …`.
+- **Turn one off by name:** `anvil-claude off uncommitted`; `anvil-claude enforce uncommitted` turns it back on.
+- **`rules import` reads the action rules in your CLAUDE.md:** 83–87% of rule lines with your Claude Code reading, and
+  it says why it can't hold the rest.
+- **On a Mac, Anvil's own window asks** where Claude Code can't (the desktop app under Bypass, background runs).
+- **Three security fixes** close ways a step got past a hold in 0.7.0 to 0.9.1: a budget's OK, a patch or archive
+  named by a pattern, and a repository's file filter. Update if you run one of those.
+
+## 0.9.1 — a second security review's fixes
+
+A command started through another program is judged as that command, Anvil's seal key is held like its controls, and
+a program the agent built never passes as you.
+
+## 0.9.0 — folder locks, smart spend, a second opinion
+
+A rule on a folder locks it, `model: smart` runs Sonnet with Opus advising, `second opinion:` sends Claude to the
+advisor before a risky action, and the rules box reads back what you type before it saves.
+
 ## 0.8.1 — a security review's fixes
 
 A review (November 23, 2026) looked for every way the agent could switch Anvil off, approve itself, or show you

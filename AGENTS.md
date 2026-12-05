@@ -4,9 +4,9 @@ How AI coding agents (Claude Code, Codex, Cursor and others) work with Anvil for
 your actions, when you're asked to install it, and when you work in this repository. Claude Code reads this file
 through `CLAUDE.md`.
 
-Anvil checks every action Claude Code takes before it runs. It blocks what can't be undone, holds the dangerous for the
-person's OK, and watches the rest. It runs on the person's machine: a hook in Claude Code's settings, the
-`anvil-claude` command, and its records in `~/.anvil`.
+Anvil checks every action Claude Code takes before it runs. What would damage the person's system is blocked, what's
+risky to them waits for their OK, and everything else runs. It runs on the person's machine: a hook in Claude Code's
+settings, the `anvil-claude` command, and its records in `~/.anvil`.
 
 ## When Anvil stops one of your actions
 

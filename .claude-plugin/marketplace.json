@@ -11,8 +11,8 @@
     {
       "name": "anvil",
       "source": "./plugins/anvil",
-      "description": "Stops Claude Code before it does something you can't undo. Blocks wiping your home folder or the project and force-pushing main, holds cloud and database destroys for your OK, and watches the rest. Runs on your machine.",
-      "version": "0.8.1",
+      "description": "Lets Claude Code run, with your rules enforced. Blocks what would damage your system (wiping your home folder or the project, force-pushing main), holds what's risky for your OK (new packages, deletes outside the project, .env shown in the chat, throwing away uncommitted work, changes to production, cloud and database destroys), and watches the rest. Runs on your machine.",
+      "version": "0.10.0",
       "author": {
         "name": "Anvil",
         "url": "https://anvilcontrol.ai"

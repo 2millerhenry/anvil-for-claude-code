@@ -5,16 +5,16 @@
   </picture>
 </p>
 
-<h3 align="center">Let Claude Code run. Your rules hold.</h3>
+<h3 align="center">Let Claude Code run. Your rules, enforced.</h3>
 
 <p align="center">
   Anvil checks every action Claude Code takes, before it runs.<br>
-  What can't be undone is blocked. What's risky waits for your OK. The rest runs.
+  What would damage your system is blocked. What's risky to you waits for your OK. Everything else runs.
 </p>
 
 <p align="center">
   <a href="#get-started">Install</a> ·
-  <a href="#your-rules">Rules</a> ·
+  <a href="#your-rules-in-plain-english">Rules</a> ·
   <a href="#proof">Proof</a> ·
   <a href="#questions-people-ask">FAQ</a> ·
   <a href="docs/guide.md">Guide</a> ·
@@ -33,14 +33,20 @@
   <sub><a href="https://github.com/user-attachments/assets/d9b886ba-b824-4f4b-bb67-c56cf78c18d5">▶ Watch it with sound</a></sub>
 </p>
 
-**Approving every command** turns into clicking yes on autopilot: Claude Code users
-[approve 93% of permission prompts](https://www.anthropic.com/research/claude-code-auto-mode). **Skipping them** means
-hoping, and CLAUDE.md is only advice. That's how agents have [wiped a home folder](https://news.ycombinator.com/item?id=46268222),
-[destroyed production](https://news.ycombinator.com/item?id=47287420), and
-[deleted a database *and* its backups](https://news.ycombinator.com/item?id=47911524).
+One command is all it takes. Coding agents have [wiped a home folder](https://news.ycombinator.com/item?id=46268222),
+[destroyed production](https://news.ycombinator.com/item?id=47287420) and
+[deleted a database *and* its backups](https://news.ycombinator.com/item?id=47911524), in seconds, while someone looked
+away.
 
-**Anvil is the third option.** Every action is checked outside the model, against your rules. Claude can't edit them,
-switch Anvil off, or get past it by rewording a command. No account: it runs on your machine.
+So today you choose. **Approve every step**, and it turns into clicking yes on autopilot: Claude Code users
+[approve 93% of permission prompts](https://www.anthropic.com/research/claude-code-auto-mode). **Skip the prompts**, and
+you're hoping, because CLAUDE.md is only advice, and advice gets worked around.
+
+**Anvil is the third option.** Every action is checked outside the model, against your rules, before it runs. Claude
+can't edit them or switch Anvil off, and a reworded command gets the same check. No account: it runs on your machine.
+
+**Move fast and break nothing.** Give Claude the long jobs, let it work on its own, and ship more, without babysitting
+every step or betting your week on one bad command.
 
 ## Get started
 
@@ -69,56 +75,53 @@ refusing a `/model` switch need `anvil-claude on`.
 
 ## What it does
 
-**✕ Blocks what can't be undone.** Wiping your home folder or the project, force-pushing main. Always on.
+On from the first action, with nothing to set up:
+
+- **Your home folder or project, wiped?** Blocked before it runs. So is force-pushing over main.
+- **Production changed while you sleep?** A change through a production account, a deploy to production, a
+  production database drop or a cloud teardown waits for your OK.
+- **Your keys pasted into the chat?** A `.env`, a private key or `credentials.json` shown in the conversation waits
+  for your OK. Using it still runs.
+
+New packages the project doesn't declare, deletes outside your project and throwing away uncommitted work wait for
+your OK too. Everything else risky is watched: it runs, and you see what Anvil would have stopped.
 
 ```
-🔹 Blocked by Anvil 🔹 force-pushes main · can't be overridden
-```
-
-**■ Holds what's risky, until you say OK.** Cloud and database destroys, plus anything you choose.
-
-```
+🔹 Blocked by Anvil 🔹 deletes the home folder
 🔹 Held by Anvil for your OK 🔹 deletes a real folder
    › To allow it once, run this in a terminal (not in this chat):
      anvil-claude allow k3mpq7rx
    › Then tell Claude to go on.
-```
-
-**○ Watches the rest.** It runs, and you see what Anvil would have held.
-
-```
 🔹 Anvil would've held this for review 🔹 pushes to main (a deploy) · it ran
-   › To hold these for your OK, run in a terminal:
-     anvil-claude enforce push-main
 ```
 
 Every step says where it runs: in your terminal, never in the chat, where Claude can't run it.
 
-## Your rules
+## Your rules, in plain English
 
-Type a rule the way you'd tell a teammate. Anvil reads it back before it applies: ✓ ready, ▲ a catch said plainly, or
+Say it the way you'd tell a teammate. Anvil reads it back before it applies: ✓ ready, ▲ a catch said plainly, or
 ? can't yet, with the closest rule it can do.
 
 | The worry | Type this |
 |---|---|
-| Claude "fixes" production while you sleep | `hold deploys to production` |
-| A force-push writes over your team's work | `never force-push` |
-| A cleanup deletes the wrong folder | `hold deletes outside the project` |
-| A big refund goes out unreviewed | `hold Stripe refunds over $500` |
-| Ten deploys before lunch | `at most 3 deploys a day` |
-| Your week's usage is gone by Tuesday | `budget: 80% of my weekly limit` |
+| Claude ships a deploy you didn't ask for | `ask before it deploys` |
+| Your week's usage is gone by Tuesday | `80% of my weekly limit` |
+| A cleanup "fixes" your migrations | `don't touch migrations/` |
+| A risky change goes out without a second look | `get a second opinion before deploys` |
 
-Add one with `anvil-claude rules add "…"`, or see them all on one screen with `anvil-claude rules edit`. Have a
-CLAUDE.md? `anvil-claude rules import` brings its rules in, watched at first; `anvil-claude enforce all` makes them
-hold.
+The last one sends Claude to Claude Code's advisor before it acts.
 
-On day one, the blocks and a few holds are on (cloud and database destroys, cloud keys printed to the screen), and
-every other risky action is watched. Everything a rule can cover is in [the rules guide](docs/rules.md).
+**Already wrote rules in CLAUDE.md?** To Claude they're advice. `anvil-claude rules import` turns them into rules
+Anvil enforces: with your Claude Code reading, it finds 83–87% of the rule lines, says why it can't hold the rest, and
+leaves advice where it is.
+
+Add one with `anvil-claude rules add "…"`, or see every rule on one screen with `anvil-claude rules edit`. Everything a
+rule can cover is in [the rules guide](docs/rules.md).
 
 ## Is it for you?
 
-**Yes, if** you let Claude Code work without approving each step, it can reach things that matter (production, a cloud
-account, a database, Stripe, your email), or you want a spending limit that actually stops it.
+**Yes, if** you want Claude Code on autopilot: long tasks, auto mode or Bypass, sessions you don't watch. And it can
+reach what matters: production, a cloud account, a database, your keys, your plan's limits.
 
 **No need, if** you read and approve every command yourself. Claude Code's own prompts already do that job.
 
@@ -140,10 +143,12 @@ stays private so it stays unseen. Every timing figure is in [bench/results.json]
 
 ## Privacy
 
-- **Actions, never words.** A hook runs before every tool call and judges that action: the command, the file, the
-  tool's input. It never judges what you or Claude say, and never stores or sends your prompts or Claude's replies.
-- **Stays on your machine.** What Anvil records lives in `~/.anvil`.
-- **Anonymous usage counts,** listed field by field in [telemetry](docs/telemetry.md). `DO_NOT_TRACK=1` turns them off.
+- **It never reads your conversation.** Anvil judges actions: the command, the file, the tool's input. It never
+  judges what you or Claude say, and never stores or sends your prompts or Claude's replies.
+- **Your code and commands stay on your machine.** No account and no Anvil server: what Anvil records stays in
+  `~/.anvil`. All it sends is anonymous usage counts, listed field by field in [telemetry](docs/telemetry.md);
+  `DO_NOT_TRACK=1` turns them off. A CLAUDE.md import is read by your own Claude Code, on your login, unless you add
+  `--no-model`.
 
 ## Questions people ask
 
@@ -179,9 +184,18 @@ commands you type yourself aren't checked. When a rule can't do what you typed, 
 </details>
 
 <details>
+<summary><b>Can I turn one of Anvil's rules off?</b></summary>
+
+Yes, and only you can, in your own terminal: space on it in `anvil-claude rules edit`, or `anvil-claude off
+uncommitted`. Every other rule keeps judging each call.
+
+</details>
+
+<details>
 <summary><b>Does it work in the desktop app?</b></summary>
 
-Yes. The terminal and the desktop app read the same Claude Code settings, so both are checked.
+Yes. The terminal and the desktop app read the same Claude Code settings, so both are checked. Where Claude Code can't
+ask you, on a Mac, Anvil's own window does.
 
 </details>
 

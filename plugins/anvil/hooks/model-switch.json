@@ -1,0 +1,16 @@
+{
+  "description": "Anvil refuses a switch to a model your rules say never. Kept apart from hooks.json: a Claude Code too old to know the event skips this file alone.",
+  "hooks": {
+    "PreModelSwitch": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$HOME/.anvil/claude/compiled.json\" ] && grep -qsE '\"model_rules\"' \"$HOME/.anvil/claude/compiled.json\" && node \"${CLAUDE_PLUGIN_ROOT}/bin/claude-hook.js\" || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

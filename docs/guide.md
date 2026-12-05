@@ -44,7 +44,7 @@ Anvil's lines in Claude Code lead with what happened, between two 🔹, then wha
 **Blocked** never runs, and can't be allowed.
 
 ```
-🔹 Blocked by Anvil 🔹 force-pushes main · can't be overridden
+🔹 Blocked by Anvil 🔹 force-pushes main
 ```
 
 **Held** waits for you. One `allow` covers that one call: tell Claude to go on, and it runs the same call again.

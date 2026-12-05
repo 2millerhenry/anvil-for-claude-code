@@ -24,6 +24,17 @@
           }
         ]
       }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$HOME/.anvil/claude/compiled.json\" ] && grep -qsE '\"(budgets|never)\"' \"$HOME/.anvil/claude/compiled.json\" && node \"${CLAUDE_PLUGIN_ROOT}/bin/claude-hook.js\" || true",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }
