@@ -104,10 +104,9 @@ or ? can't yet, with the closest rule it can do), then enforces it on every call
 
 | The worry | Type this | What Anvil does |
 |---|---|---|
-| Claude pushes half-finished work straight to main | `don't push to main without asking` | Every push or merge to main waits for your OK |
-| Production gets a deploy nobody looked at | `ask before deploying to production` | Production deploys wait; staging and previews run |
-| A "cleanup" rewrites a migration that already ran | `never touch migrations/` | Edits there are blocked; reads still run |
-| Your week's usage is gone by Tuesday | `budget: 80% of my weekly limit` | Claude Code stops at the line, not past it |
+| Claude wipes your production database | `never touch the production database` | Drops and destroys there are blocked outright |
+| CLAUDE.md says "don't touch auth." Claude rewrites it anyway | `never touch src/auth/` | Every edit there is blocked; reads still run |
+| Your week's usage is gone by Tuesday | `budget: 80% of my weekly limit` | Claude Code stops at 80%; the rest of the week is yours |
 
 Want a second look instead of a stop? `get a second opinion before deploys` sends Claude to Claude Code's advisor first.
 
