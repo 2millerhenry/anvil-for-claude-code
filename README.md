@@ -106,6 +106,7 @@ or ? can't yet, with the closest rule it can do), then enforces it on every call
 |---|---|---|
 | Claude wipes your production database | `never touch the production database` | Drops and destroys there are blocked outright |
 | CLAUDE.md says "don't touch auth." Claude rewrites it anyway | `never touch src/auth/` | Every edit there is blocked; reads still run |
+| Claude emails your whole customer list. No unsend | `ask before it sends an email` | Every email it sends waits for your OK; drafts and reads run |
 | Your week's usage is gone by Tuesday | `budget: 80% of my weekly limit` | Claude Code stops at 80%; the rest of the week is yours |
 
 Want a second look instead of a stop? `get a second opinion before deploys` sends Claude to Claude Code's advisor first.
