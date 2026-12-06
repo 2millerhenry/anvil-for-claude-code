@@ -99,21 +99,21 @@ Every step says where it runs: in your terminal, never in the chat, where Claude
 
 ## Your rules, in plain English
 
-Say it the way you'd tell a teammate. Anvil reads it back before it applies: ✓ ready, ▲ a catch said plainly, or
-? can't yet, with the closest rule it can do.
+Write it the way you'd write it in CLAUDE.md. Anvil reads it back before it applies (✓ ready, ▲ a catch said plainly,
+or ? can't yet, with the closest rule it can do), then enforces it on every call.
 
-| The worry | Type this |
-|---|---|
-| Claude ships a deploy you didn't ask for | `ask before it deploys` |
-| Your week's usage is gone by Tuesday | `80% of my weekly limit` |
-| A cleanup "fixes" your migrations | `don't touch migrations/` |
-| A risky change goes out without a second look | `get a second opinion before deploys` |
+| The worry | Type this | What Anvil does |
+|---|---|---|
+| Claude pushes half-finished work straight to main | `don't push to main without asking` | Every push or merge to main waits for your OK |
+| Production gets a deploy nobody looked at | `ask before deploying to production` | Production deploys wait; staging and previews run |
+| A "cleanup" rewrites a migration that already ran | `never touch migrations/` | Edits there are blocked; reads still run |
+| Your week's usage is gone by Tuesday | `budget: 80% of my weekly limit` | Claude Code stops at the line, not past it |
 
-The last one sends Claude to Claude Code's advisor before it acts.
+Want a second look instead of a stop? `get a second opinion before deploys` sends Claude to Claude Code's advisor first.
 
-**Already wrote rules in CLAUDE.md?** To Claude they're advice. `anvil-claude rules import` turns them into rules
-Anvil enforces: with your Claude Code reading, it finds 83–87% of the rule lines, says why it can't hold the rest, and
-leaves advice where it is.
+**Already wrote rules in CLAUDE.md?** To Claude they're advice. `anvil-claude rules import` turns them into rules Anvil
+enforces. In a blind test on 286 lines from public CLAUDE.md files it had never seen, it enforced about 85% of the
+rules and made none out of advice. Whatever it can't hold, it says why.
 
 Add one with `anvil-claude rules add "…"`, or see every rule on one screen with `anvil-claude rules edit`. Everything a
 rule can cover is in [the rules guide](docs/rules.md).
