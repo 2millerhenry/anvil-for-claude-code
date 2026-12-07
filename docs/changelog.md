@@ -2,6 +2,22 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.10.1 — your words read as the rule you meant, and four rules that miss less
+
+- **The rules box reads each rule the ways people say it.** `require approval for merging pull requests` holds pushes
+  to main, `don't lose my work` holds throwing away changes, `no helm upgrades` holds deploys. Words for what one of
+  Anvil's own rules already does (`never delete my home folder`, `stop runaway loops`) get that rule, never a broader
+  one. Advice (`use pnpm instead of npm`, `keep secrets in environment variables`) stays advice for CLAUDE.md.
+- **Changes to production** (`prod-changes`) also ask when a script, a push or an env file points at production, or
+  when the tool is already pointed there: a kubeconfig's current context, a terraform workspace, `fly.toml`'s app, a
+  linked railway environment.
+- **New packages** (`new-dependency`) also wait when a manager is pointed at another source or a check is turned off,
+  through more managers, and through any edit to a manifest. A version bump by `sed -i` runs.
+- **Your `.env` stays out of the chat** (`env-in-chat`) through more printers, loaders and searches, and every common
+  secrets file.
+- **Deletes outside your project** (`outside-folder`) wait when they're hidden inside another program.
+- **"Never run terraform destroy"** blocks cluster and cloud destroys, not every deploy, typed or imported.
+
 ## 0.10.0 — five new rules on by default, and your CLAUDE.md read as rules
 
 Anvil's own rules are on by default, and only you can turn one off. Five are new, chosen from what people deny most in

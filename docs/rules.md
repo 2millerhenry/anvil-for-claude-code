@@ -55,7 +55,9 @@ plainly, never dropped: "I'd like Stripe refunds over $500 to wait for me" holds
 one of the risky kinds"), advice (`write tests first`: "advice for Claude goes in CLAUDE.md"), a file it can't place as
 a path (`modifying config files`: "name the file or folder as a path"), and every file (`touch any file`: "that's every
 file: hold a kind instead"). `npm install` typed alone is the rule on new dependencies. A push that names no branch
-(`don't push without asking`) can't be held yet: Anvil holds pushes to main, not other branches, and says so.
+(`don't push without asking`) can't be held yet: Anvil holds pushes to main, not other branches, and says so. Words for
+what one of Anvil's own rules already does (`never delete my home folder`, `stop runaway loops`) get that rule, on or
+off as it is now, never a broader rule of yours.
 
 ### Narrowed rules: one app, one file or folder, one target
 
@@ -70,6 +72,7 @@ to"). Before you add it, the box shows what it matched and what still runs. The 
 | `at most 5 Stripe refunds a day` | the sixth Stripe refund that day | everything else, uncounted |
 | `don't touch migrations/` | Write, Edit, MultiEdit and NotebookEdit there; `>`, `tee`, `sed -i`, `cp`, `mv`, `rm` into it | reads, writes elsewhere |
 | `hold deploys to production` | `vercel --prod`, `railway up -e production`, `fly deploy` (its default may be production), any deploy it can't place | `vercel deploy` (a preview), `fly deploy -a api-staging` |
+| `never run terraform destroy` | cluster and cloud destroys: `terraform destroy`, `pulumi destroy`, `cdk destroy`, `kubectl delete namespace`, `gcloud projects delete` | `terraform apply`, `vercel --prod`, every other deploy |
 | `hold pushes to main in billing-api` | pushes to main and `gh pr merge` in that repository, read from the checkout's remotes | pushes to main elsewhere |
 | `hold deletes outside the project` | `rm -rf ../other-project` | `rm -r src/old` |
 
@@ -100,6 +103,7 @@ beside a project's rules). Claude reads it; Anvil doesn't enforce it, and the li
 | an app not connected here: `hold Shopify refunds` | "Shopify isn't connected to Claude Code here: this covers its API now, and its tools once you connect it." Its row says "not connected yet" until you connect it. |
 | a category: `never send emails` | "It covers the 23 email apps Anvil knows, not just Gmail, and mail sent from the terminal." |
 | production: `hold deploys to production` | "A deploy that doesn't say where it goes waits for your OK too: Anvil can't tell it isn't production." |
+| a destroy's command: `terraform destroy` | "It covers every cluster and cloud destroy, not only terraform's." |
 | a command: `kubectl delete` | "It holds every deploy, not only "kubectl delete": Anvil's rules are per kind." |
 
 **Can't yet**, and the closest rule offered. A rule only stops what it names: words that let part of it through ("don't
@@ -714,8 +718,9 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
     names it ("would throw away 3 changed files"). With a submodule in reach, `git rm -rf .` and `git worktree remove
     --force` always ask.
   - **Change production** (`prod-changes`): asks before a change through a production account, profile, context, env
-    file, host or token, and before a deploy or destroy whose target reads production. Reads run. Name your own with
-    `define: production = acme-main, 123456789012`.
+    file, host or token, named on the line or saved as the tool's own choice (a kubeconfig's current context, a
+    terraform workspace, `fly.toml`'s app, a linked railway environment), and before a deploy or destroy whose target
+    reads production. Reads run. Name your own with `define: production = acme-main, 123456789012`.
   - **The worst of a kind, from the start:** cluster and cloud destroys, remote and production database destroys,
     printing cloud credentials, deleting a database's data folder, deleting a GitHub repo or a live service, database
     wipes through a connected app, and **Risky steps on production** that Claude's own description names. A row that
