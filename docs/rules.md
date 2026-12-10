@@ -93,8 +93,11 @@ The box, `rules add`, the rule's row and `sync` all answer in these words:
 | ? **Can't yet** | Anvil can't do part of it, and offers the closest rule it can | adds the closest (`rules add` prints it as a command to run); with nothing near, adds nothing |
 
 Words the box adds nothing for (advice, or a rule with nothing near) can go where Claude reads them: once enter has
-said why, tab adds them, once, under "Added from Anvil" in your CLAUDE.md (`~/.claude/CLAUDE.md`, or the project's
-beside a project's rules). Claude reads it; Anvil doesn't enforce it, and the line says so.
+said why, c (or tab) shows the file and line first: the project's CLAUDE.md (made if it has none), or
+`~/.claude/CLAUDE.md` outside a project. y adds them, once, under "Added from Anvil", and u undoes it while the file
+is as Anvil left it. Claude reads it; Anvil doesn't enforce it, and the screen says so. Words about pull requests say
+why they can't be a rule (Anvil sees the command that opens or merges a PR, not what's in it); h puts the closest in
+the box, holding pushes to main and `gh pr merge`, and enter adds it.
 
 **Catches**, each said first:
 

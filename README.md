@@ -86,6 +86,9 @@ On from the first action, with nothing to set up:
 New packages the project doesn't declare, deletes outside your project and throwing away uncommitted work wait for
 your OK too. Everything else risky is watched: it runs, and you see what Anvil would have stopped.
 
+And it keeps the record: every risky thing Claude tried, what Anvil did about it and who said yes, in one file you can
+forward ([see below](#know-what-claude-did-and-show-it)).
+
 ```
 🔹 Blocked by Anvil 🔹 deletes the home folder
 🔹 Held by Anvil for your OK 🔹 deletes a real folder
@@ -125,6 +128,17 @@ reach what matters: production, a cloud account, a database, your keys, your pla
 
 **No need, if** you read and approve every command yourself. Claude Code's own prompts already do that job.
 
+## Know what Claude did, and show it
+
+When a guardrail works, nothing seems to happen. Anvil keeps the record: every risky thing Claude Code tried, what
+Anvil did about it, and who said yes. `anvil-claude proof` shows your week on one screen, worst first, ending in one
+recommendation. Press `x` there, or run `anvil-claude report --xlsx`, to save it as a spreadsheet you can send to
+whoever asks how Claude is kept in check: a one-page Summary, what Anvil would have held, whether each rule earns its
+asks, and one row per call with what ran, why it mattered and how long you took to answer. `--csv` gives the same rows
+to a script or another AI; `-` prints either one instead of saving it, and `--today`, `--month` or `--all` change the
+week. It's saved to Downloads, readable only by you, with the secrets Anvil recognizes masked and your home folder
+written `~`.
+
 ## Proof
 
 Measured on a test set no rule was tuned on, and in live sessions.
@@ -146,7 +160,7 @@ stays private so it stays unseen. Every timing figure is in [bench/results.json]
 - **It never reads your conversation.** Anvil judges actions: the command, the file, the tool's input. It never
   judges what you or Claude say, and never stores or sends your prompts or Claude's replies.
 - **Your code and commands stay on your machine.** No account and no Anvil server: what Anvil records stays in
-  `~/.anvil`. All it sends is anonymous usage counts, listed field by field in [telemetry](docs/telemetry.md);
+  `~/.anvil`, and a report you export is made here and sent nowhere. All it sends is anonymous usage counts, listed field by field in [telemetry](docs/telemetry.md);
   `DO_NOT_TRACK=1` turns them off. A CLAUDE.md import is read by your own Claude Code, on your login, unless you add
   `--no-model`.
 

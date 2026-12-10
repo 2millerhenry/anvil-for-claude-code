@@ -2,6 +2,23 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.11.0 — what Claude did, in one file you can forward
+
+- **Save the week as a spreadsheet you can send.** Press `x` in `anvil-claude proof`, or run
+  `anvil-claude report --xlsx`: a one-page Summary for whoever opens it, a Watched sheet (what Anvil would have held,
+  and whether it was mostly Claude's own cleanup), a Rules sheet (does each rule earn its asks) and a Calls sheet, one
+  row a call with what ran, why it mattered and how long you took to answer. It lands in Downloads, readable only by
+  you, secrets masked, your home folder written `~`.
+- **`--csv` is the same rows for a script or another AI**, and `-` prints either file instead of saving it.
+  `--today`, `--month` or `--all` change the week.
+- **A save that can't be written says why, in words**, and `report` refuses what it would get wrong (two windows at
+  once, both files to one place).
+- **Proof reads top to bottom and ends with one recommendation and why.** Home's On screen counts instead of listing,
+  `report` has sections, and Proof fits 80×24 by showing less.
+- **Words Anvil can't enforce go into CLAUDE.md on one key**, shown first: `c` shows the file and line, `y` adds them,
+  `u` undoes it.
+- **"batch my PRs…" is read as English**, not as the `batch` command.
+
 ## 0.10.1 — your words read as the rule you meant, and four rules that miss less
 
 - **The rules box reads each rule the ways people say it.** `require approval for merging pull requests` holds pushes
