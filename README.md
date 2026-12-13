@@ -54,8 +54,9 @@ every step or betting your week on one bad command.
 npm i -g @useanvil/claude-code && anvil-claude
 ```
 
-Choose **Turn it on**, then start a new Claude Code session, in the terminal or the desktop app. `anvil-claude`
-brings you back to Home any time.
+Choose **Turn it on**, then start a new Claude Code session, in the terminal or the desktop app. It opens with
+`✓ Anvil is on. Every action is checked before it runs.` Come back any time: `anvil-claude` in a terminal, or `/anvil`
+inside Claude Code.
 
 Want to see it first? `anvil-claude try` plays out a home-folder wipe, a dropped database and a push to main. Nothing
 runs.
@@ -91,25 +92,24 @@ forward ([see below](#know-what-claude-did-and-show-it)).
 
 ```
 🔹 Blocked by Anvil 🔹 deletes the home folder
-🔹 Held by Anvil for your OK 🔹 deletes a real folder
-   › To allow it once, run this in a terminal (not in this chat):
-     anvil-claude allow k3mpq7rx
-   › Then tell Claude to go on.
+🔹 Held by Anvil for your OK 🔹 deletes a real folder · Yes runs it once
 🔹 Anvil would've held this for review 🔹 pushes to main (a deploy) · it ran
 ```
 
-Every step says where it runs: in your terminal, never in the chat, where Claude can't run it.
+Every rule says what it does: ✕ blocks and ■ asks you stop Claude; ○ watches lets it run, and tells you. Every step
+says where it runs: in your terminal, never in the chat, where Claude can't run it.
 
 ## Your rules, in plain English
 
 Write it the way you'd write it in CLAUDE.md. Anvil reads it back before it applies (✓ ready, ▲ a catch said plainly,
-or ? can't yet, with the closest rule it can do), then enforces it on every call.
+or ? can't, with why and the closest rule it can do), then enforces it on every call.
 
 | The worry | Type this | What Anvil does |
 |---|---|---|
 | Claude wipes your production database | `never touch the production database` | Drops and destroys there are blocked outright |
 | CLAUDE.md says "don't touch auth." Claude rewrites it anyway | `never touch src/auth/` | Every edit there is blocked; reads still run |
 | Claude emails your whole customer list. No unsend | `ask before it sends an email` | Every email it sends waits for your OK; drafts and reads run |
+| Claude deletes a folder you can't get back | `hold deleting folders in ~/Documents` | Deleting a folder there waits for your OK, Trash included; files and other folders run |
 | Your week's usage is gone by Tuesday | `budget: 80% of my weekly limit` | Claude Code stops at 80%; the rest of the week is yours |
 
 Want a second look instead of a stop? `get a second opinion before deploys` sends Claude to Claude Code's advisor first.
@@ -208,8 +208,8 @@ uncommitted`. Every other rule keeps judging each call.
 <details>
 <summary><b>Does it work in the desktop app?</b></summary>
 
-Yes. The terminal and the desktop app read the same Claude Code settings, so both are checked. Where Claude Code can't
-ask you, on a Mac, Anvil's own window does.
+Yes. The terminal and the desktop app read the same Claude Code settings, so both are checked. On a Mac, in the
+desktop app and wherever Claude Code can't ask you, a hold opens Anvil's own window: Touch ID, or Allow, runs it once.
 
 </details>
 

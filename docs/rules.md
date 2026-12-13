@@ -729,7 +729,7 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
     wipes through a connected app, and **Risky steps on production** that Claude's own description names. A row that
     holds part of its kind says which part ("database folders only"; "only the worst" where the terminal is narrow).
   - **Use your account keys** (`credentials`, `secrets-expose`): reading or writing your account key files, and
-    committing or sending a secrets file.
+    committing a secrets file, or sending one or your environment off this machine.
   - **Change Anvil** (`agent-controls`): any change to Anvil, or to Claude Code's permissions, hooks and settings.
   - **Delete or repeat in a burst** and **Launch helpers in a burst** (`delete-burst`, `repeat`, `helper-burst`).
   - **Anything Anvil can't check** (`could-not-check`, `too-long-to-check`).

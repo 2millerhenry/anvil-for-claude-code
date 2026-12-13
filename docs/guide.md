@@ -34,11 +34,10 @@ Through npx, each one works as `npx @useanvil/claude-code …` too.
 
 Anvil's lines in Claude Code lead with what happened, between two 🔹, then what to do.
 
-**Every session starts** with what Anvil is doing.
+**Every session starts** with a ✓, in the terminal and the desktop app.
 
 ```
-🔹 Anvil is on 🔹 blocking unsafe actions automatically · holding cluster, cloud and database destroys for your OK
-   › To add your own rules, run in a terminal: anvil-claude rules edit
+✓ Anvil is on. Every action is checked before it runs.
 ```
 
 **Blocked** never runs, and can't be allowed.
@@ -47,7 +46,15 @@ Anvil's lines in Claude Code lead with what happened, between two 🔹, then wha
 🔹 Blocked by Anvil 🔹 force-pushes main
 ```
 
-**Held** waits for you. One `allow` covers that one call: tell Claude to go on, and it runs the same call again.
+**Held** waits for you. Claude Code asks, and Yes runs that one call.
+
+```
+🔹 Held by Anvil for your OK 🔹 deletes a real folder · Yes runs it once
+```
+
+On a Mac, in the desktop app and wherever Claude Code can't ask you (a background run, Bypass), a hold opens Anvil's
+own window, showing what Claude wants to do: Touch ID, or Allow, runs it once. Elsewhere you get a code. One `allow`
+covers that one call: tell Claude to go on, and it runs the same call again.
 
 ```
 🔹 Held by Anvil for your OK 🔹 deletes a real folder
@@ -78,13 +85,14 @@ it saw most as a single Enter.
 
 - **Both are checked.** They read the same Claude Code settings, so every session that starts after `on` is checked.
 - **The status bar.** In a terminal, Claude Code's bottom line keeps Anvil in view, with what Claude spent today:
-  `🔹 Anvil on 🔹 14 checked · 2 stopped · $3.10 today`. On a Claude plan it shows your week instead: `… · 41% of week`.
+  `✓ Anvil on · 14 checked · 2 stopped · $3.10 today`. On a Claude plan it shows your week instead: `… · 41% of week`.
   If you have a status line of your own, `on` keeps it and adds nothing there; `anvil-claude statusline` gives you
   Anvil's line to add yourself.
 - **Your plan's share.** The terminal's status line hands it to Anvil after every reply. Where nothing does (the desktop
   app, or your own status line), Anvil asks Claude Code's own `/usage` in the background: no model call, nothing spent.
 - **Notifications.** On a Mac, a held action Claude Code can't ask you about (in the desktop app, or a background run)
   sends one.
+- **`/anvil`**, inside Claude Code: where Anvil stands, your rules, and the last holds and how each ended.
 
 ## The plugin
 
@@ -98,20 +106,20 @@ claude plugin install anvil@anvil
 ```
 
 Without the npm package, the plugin's messages name `npx @useanvil/claude-code` for each command. Where both are set
-up, the plugin steps aside, so a call is never checked twice. `/anvil` shows Anvil's mode, your rules and today's
-counts.
+up, the plugin steps aside, so a call is never checked twice. `/anvil` shows Anvil's status, your rules and the last
+holds.
 
 ## What each limit needs
 
 | Limit | Needs |
 |---|---|
-| rules, caps, a helper's model | Claude Code 2.1.295 or later |
+| rules, caps, budgets, a helper's model, `model: never …` | Claude Code 2.1.295 or later |
 | `model: opus for deploys` | Claude Code 2.1.304 or later |
-| refusing the next message, a task budget, helpers at once, `model: never …` | Claude Code 2.1.318 or later, on every Claude Code `on` finds |
+| helpers at once (`5 helper agents at once`) | Claude Code 2.1.318 or later |
 | a plan budget (`80% of my weekly limit`) | a reading of your plan: the terminal's status line, or Claude Code's `/usage` |
 
-An older Claude Code anywhere on the machine keeps `on` from adding the events those listen to, and the screens name
-it, by version and path. Every screen shows each limit as it stands here: one Anvil can't measure or hear says why,
+An older Claude Code on the machine is named on the screens, by version and path, with what updating it adds and the
+command for how it was installed; every action is checked meanwhile. Every screen shows each limit as it stands here: one Anvil can't measure or hear says why,
 with the fix, and never claims it stops anything.
 
 ## Update, remove, and the SDK

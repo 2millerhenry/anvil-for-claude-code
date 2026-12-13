@@ -1,5 +1,5 @@
 ---
-description: Anvil's mode, your rules and today's counts
+description: Anvil's status, rules and the last holds
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/bin/claude-sync.js" --status)
 ---
 

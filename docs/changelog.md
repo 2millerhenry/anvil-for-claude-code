@@ -2,6 +2,26 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.12.0 — every rule says what it does, and the deletes you name
+
+- **Every rule says what it does:** ✕ blocks and ■ asks you stop Claude; ○ watches lets it run, and tells you.
+- **A rule on deletes holds the deletes you name.** `hold deleting folders in ~/Documents` holds every way a folder
+  there goes, a move to the Trash included, and says which deletes it holds. Backups count as your files.
+  `allow deleting build/` lets deletes there past your own delete holds.
+- **Your secrets and environment wait for your OK before they leave this machine**, however they're sent: a web
+  request, GitHub, mail, a socket, a script or a DNS lookup, a copy made one call earlier too. Calling an API with
+  one key picked out by name runs as before.
+- **"tell me at 50% of my weekly limit" tells you once**, and Claude keeps going.
+- **Spend counts from when Anvil was turned on**, and a plan's dollars aren't shown as a bill.
+- **Each session opens with `✓ Anvil is on`**, in the terminal and the desktop app. `/anvil` shows where Anvil
+  stands, your rules and the last holds. In the desktop app on a Mac, a hold opens Anvil's own window.
+- **A line that can't be a rule says why**, and offers the closest one that works, or `c` to keep it in CLAUDE.md as
+  advice.
+- **An older Claude Code no longer reads as Anvil broken.** The screens name it, with what updating adds and how.
+- **Code a line downloads and runs is watched however it's saved**, and git hooks pointed outside the project are
+  watched.
+- **Pushes and merges to main are told apart** from what doesn't touch main.
+
 ## 0.11.0 — what Claude did, in one file you can forward
 
 - **Save the week as a spreadsheet you can send.** Press `x` in `anvil-claude proof`, or run
