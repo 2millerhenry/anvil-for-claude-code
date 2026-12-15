@@ -48,6 +48,13 @@ can't edit them or switch Anvil off, and a reworded command gets the same check.
 **Move fast and break nothing.** Give Claude the long jobs, let it work on its own, and ship more, without babysitting
 every step or betting your week on one bad command.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/arrows-down-dark.svg">
+    <img src=".github/readme/arrows-down-light.svg" alt="Get started below" width="100%">
+  </picture>
+</p>
+
 ## Get started
 
 ```bash
@@ -73,6 +80,13 @@ The plugin checks actions only. Budgets that refuse the next message, task budge
 refusing a `/model` switch need `anvil-claude on`.
 
 </details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/arrows-up-dark.svg">
+    <img src=".github/readme/arrows-up-light.svg" alt="Get started above" width="100%">
+  </picture>
+</p>
 
 ## What it does
 
