@@ -30,6 +30,8 @@ A block can't be allowed at all. Say so, and ask the person what they want inste
 3. They start a new Claude Code session. Anvil checks every session that starts after that.
 
 - To see what Anvil does without any risk, the person runs `anvil-claude try`. Nothing runs.
+- To see what Anvil would have stopped in their own last 30 days, the person runs `anvil-claude replay`: it reads
+  Claude Code's history on this machine and opens a page. Nothing from the history leaves the machine.
 - As a Claude Code plugin instead: `claude plugin marketplace add 2millerhenry/anvil-for-claude-code`, then
   `claude plugin install anvil@anvil`. The plugin checks actions only. Refusing a message, task budgets, the helper
   limit and refusing `/model` need `anvil-claude on`.

@@ -65,8 +65,9 @@ Choose **Turn it on**, then start a new Claude Code session, in the terminal or 
 `✓ Anvil is on. Every action is checked before it runs.` Come back any time: `anvil-claude` in a terminal, or `/anvil`
 inside Claude Code.
 
-Want to see it first? `anvil-claude try` plays out a home-folder wipe, a dropped database and a push to main. Nothing
-runs.
+Want to see it first? `anvil-claude replay` reads your last 30 days of Claude Code and opens a page of what Anvil
+would have blocked or asked you about. Your history stays on your machine. `anvil-claude try` plays out a home-folder
+wipe, a dropped database and a push to main. Nothing runs.
 
 <details>
 <summary>Or install it as a Claude Code plugin</summary>

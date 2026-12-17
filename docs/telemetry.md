@@ -11,9 +11,10 @@ the same list to the code, so an event or field not on it can't be sent.
 
 ## Before anything is sent
 
-The first command that would send an event prints a notice once per machine (`anvil-claude on` prints it). It counts
-only when that output is a terminal a person can read: piped to a file, or run by an agent, nothing is shown and
-nothing is sent. Until the notice has been shown, the hook's background sync sends nothing either.
+The first command that would send an event prints a notice once per machine (`anvil-claude on` prints it, and
+`anvil-claude replay` on stderr). It counts only when that output is a terminal a person can read: piped to a file, or
+run by an agent, nothing is shown and nothing is sent. Until the notice has been shown, the hook's background sync
+sends nothing either.
 
 ## Where it goes
 
@@ -35,7 +36,7 @@ your Claude Code transcripts: no prompt, no reply.
 | --- | --- | --- |
 | `claude_on` | `anvil-claude on` | `mode` (`ghost` or `some-enforced`), `scope` (`user` or `project`), `linked` (signed in to an Anvil workspace, `true`/`false`), `plugin` (the Claude Code plugin is enabled, `true`/`false`) |
 | `decisions_daily` | once for each past day the hook ran, at most the last 7, never a day before the notice | `day` (the UTC date), `calls` (tool calls checked, a bucket), and counts: `held`, `blocked`, `would` (would have held, while watched), `approved` (allowed once), `errors` (calls Anvil couldn't check) |
-| `replay_run` | a replay of past sessions, from the Anvil CLI (`@useanvil/sdk`) | `window` (`30d` or `all`), `sessions`, `actions`, `would_stop`, `active_days`: each a bucket, `0`, `1-9`, `10-99`, `100-999`, `1k-9k` or `10k+` |
+| `replay_run` | `anvil-claude replay` (or the Anvil CLI's `anvil replay`) | `window` (`30d` or `all`), `sessions`, `actions`, `would_stop`, `active_days`: each a bucket, `0`, `1-9`, `10-99`, `100-999`, `1k-9k` or `10k+` |
 
 A bucket is a range, never a count: `calls` of 37 is sent as `10-99`.
 

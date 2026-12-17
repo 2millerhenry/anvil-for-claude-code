@@ -14,6 +14,7 @@ a Claude Code session, so Claude can't switch it off.
 | `anvil-claude on` | turn it on, for every project (`--project` for this folder only) |
 | `anvil-claude off` | turn it off and put your settings back (`--purge` removes Anvil from this machine) |
 | `anvil-claude try` | examples of what it stops; nothing runs |
+| `anvil-claude replay` | what it would have stopped in your last 30 days, as a page (`--all`: all time) |
 | `anvil-claude report` | what it stopped this week, and what Claude spent |
 | `anvil-claude proof` | each stop, and why (`--today`, `--week`, `--month`, `--all`) |
 | `anvil-claude rules` | every rule, and what it does now |
