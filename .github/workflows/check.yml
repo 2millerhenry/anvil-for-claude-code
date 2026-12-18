@@ -55,8 +55,8 @@ jobs:
         with:
           node-version: 20
 
-      - name: Every form reads, and the forms Anvil fills in have every field it fills
+      - name: Every form reads, and the forms Anvil writes are the one box it fills
         run: node .github/scripts/check-forms.mjs
 
-      - name: Issues sort by what Anvil filled in, and never by anything else
+      - name: Issues sort by what Anvil wrote, and never by anything else
         run: node .github/scripts/label.mjs --self-test

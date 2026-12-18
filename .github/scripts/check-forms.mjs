@@ -52,9 +52,9 @@ for (const [name, want] of Object.entries(fills.forms)) {
     if (!f) problems.push(`${name}: Anvil fills "${id}", and the form has no field with that id`);
     else if (f.type !== 'input' && f.type !== 'textarea') problems.push(`${name}: Anvil fills "${id}", a ${f.type}; a link fills only inputs and textareas`);
   }
-  const sort = byId.get(want.sort.field);
-  if (!sort) problems.push(`${name}: sorted by "${want.sort.field}", which the form doesn't have`);
-  else if (!want.fills.includes(want.sort.field)) problems.push(`${name}: sorted by "${want.sort.field}", which Anvil doesn't fill`);
+  // Anvil writes the whole issue: a box it doesn't fill would be one more thing for the person to do.
+  for (const f of form.fields) if (f.type !== 'markdown' && !want.fills.includes(f.id)) problems.push(`${name}: ${f.id ?? f.label} is a box Anvil doesn't fill`);
+  if (!/^[a-z]+:$/.test(want.sort.prefix)) problems.push(`${name}: "${want.sort.prefix}" can't start a label`);
   if (!/^[0-9a-f]{6}$/.test(want.sort.color)) problems.push(`${name}: the label color "${want.sort.color}" isn't 6 hex digits`);
   if (!want.sort.values === !want.sort.pattern) problems.push(`${name}: its sort needs values or a pattern, one of them`);
   if (!want.describe || want.describe.length > 100) problems.push(`${name}: its label needs a description, at most 100 characters (GitHub's limit)`);

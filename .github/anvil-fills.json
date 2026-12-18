@@ -1,18 +1,13 @@
 {
-  "_about": "What Anvil for Claude Code fills in on the issue forms, as FORMS and REASON_MEANS in src/cli/claude-ask.ts say (the Anvil repo). check.yml holds the forms to it (.github/scripts/check-forms.mjs); label.yml labels each issue by it (.github/scripts/label.mjs), each label with its meaning as its description. A release that changes one changes the other.",
+  "_about": "What Anvil for Claude Code writes on the issue forms (src/cli/claude-ask.ts in the Anvil repo): the one box it fills on each, and the labels its last line asks for (\"Anvil 0.14.0 · macOS · reason:narrower\"). check.yml holds the forms to it (.github/scripts/check-forms.mjs); label.yml labels each issue by it (.github/scripts/label.mjs), each label with its meaning as its description. A release that changes one changes the other.",
   "forms": {
     "04-rule-request.yml": {
       "label": "rule-request",
       "describe": "A rule Anvil for Claude Code couldn't make yet",
       "fills": [
-        "words",
-        "anvil-said",
-        "reason",
-        "anvil-version",
-        "setup"
+        "report"
       ],
       "sort": {
-        "field": "reason",
         "prefix": "reason:",
         "color": "4c8bff",
         "values": {
@@ -35,18 +30,13 @@
         }
       }
     },
-    "02-wrong-call.yml": {
+    "02-report-a-call.yml": {
       "label": "wrong-call",
       "describe": "Anvil held, blocked or let through the wrong thing",
       "fills": [
-        "action",
-        "message",
-        "rules",
-        "kind",
-        "anvil-version"
+        "report"
       ],
       "sort": {
-        "field": "kind",
         "prefix": "kind:",
         "color": "8b949e",
         "pattern": "^[a-z][a-z0-9-]{1,39}$",

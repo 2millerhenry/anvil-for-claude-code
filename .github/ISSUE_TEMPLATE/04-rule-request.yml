@@ -1,53 +1,17 @@
 name: Ask for a rule
-description: A rule you typed that Anvil couldn't make yet. The most-asked rules get built first.
+description: A rule you typed that Anvil couldn't make yet. The most-asked get built first.
 title: "Rule: "
 labels: ["rule-request"]
 body:
   - type: markdown
     attributes:
       value: |
-        The most-asked rules get built first. **Asked already?** Give [that request](../issues?q=is%3Aissue%20is%3Aopen%20label%3Arule-request%20sort%3Areactions-%2B1-desc) a 👍 instead.
-
-        Press `g` where Anvil's rules screen says it can't make a rule, and Anvil fills in this page for you. Nothing is sent until you submit it.
+        **Asked already?** Give [that request](../issues?q=is%3Aissue%20is%3Aopen%20label%3Arule-request%20sort%3Areactions-%2B1-desc) a 👍 instead. The most-asked rules get built first.
   - type: textarea
-    id: words
+    id: report
     attributes:
-      label: The rule you typed
-      description: As you typed it into Anvil. Take out anything private.
+      label: Your request
+      description: Press `g` where Anvil's rules screen can't make a rule, and this is written for you. Take out anything private.
+      placeholder: The rule you typed, what Anvil said, and what you're protecting.
     validations:
       required: true
-  - type: textarea
-    id: job
-    attributes:
-      label: What are you trying to get done?
-      description: The job behind the rule, in a sentence or two. It helps build the right rule, which isn't always the one asked for.
-  - type: textarea
-    id: anvil-said
-    attributes:
-      label: What Anvil said
-      description: Filled in by Anvil, as its screen said it.
-      render: text
-  - type: input
-    id: reason
-    attributes:
-      label: Anvil's reason
-      description: Filled in by Anvil, to sort the requests. Leave it as it is.
-  - type: input
-    id: anvil-version
-    attributes:
-      label: Anvil version
-      description: "Filled in by Anvil. `npm ls -g @useanvil/claude-code` shows it."
-      placeholder: "0.14.0"
-  - type: input
-    id: setup
-    attributes:
-      label: Your setup
-      description: Filled in by Anvil.
-      placeholder: macOS · Claude Code 2.1.346
-  - type: checkboxes
-    id: checks
-    attributes:
-      label: Before you send
-      options:
-        - label: I took secrets, tokens, hostnames and private paths out of everything above.
-          required: true

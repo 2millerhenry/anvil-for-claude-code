@@ -248,7 +248,7 @@ Every command, budgets and helper agents are in [the guide](docs/guide.md); what
 
 ## Feedback
 
-- **Anvil got a call wrong?** [Tell us](../../issues/new?template=02-wrong-call.yml). Every report becomes a test.
+- **Anvil got a call wrong?** [Tell us](../../issues/new?template=02-report-a-call.yml). Every report becomes a test.
 - **Something broken?** [Report a bug](../../issues/new?template=01-bug.yml).
 - **A security problem?** Never in an issue: see the [security policy](.github/SECURITY.md).
 

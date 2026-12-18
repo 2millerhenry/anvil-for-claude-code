@@ -33,8 +33,9 @@ your Claude Code transcripts: no prompt, no reply.
 ## Asking on GitHub is yours to send
 
 `g` on the rules screen, where Anvil can't make a rule of what you typed, and `w` on a call in `anvil-claude proof`
-open a new issue in this repository in your browser, filled in from what the screen showed: the words or the call,
-what Anvil said, a reason or the action's kind, and the versions of Anvil and Claude Code. Anvil sends nothing itself:
+open a new issue in this repository in your browser, already written from what the screen showed: the words or the
+command, what Anvil said, a reason or the action's kind, your operating system, and the versions of Anvil and Claude
+Code. Anvil sends nothing itself:
 you read the page, change what you like, and submit it, or close it. The link is made on your machine, with a secret
 in it masked and your home folder written as `~`.
 

@@ -97,9 +97,9 @@ said why, c (or tab) shows the file and line first: the project's CLAUDE.md (mad
 `~/.claude/CLAUDE.md` outside a project. y adds them, once, under "Added from Anvil", and u undoes it while the file
 is as Anvil left it. Claude reads it; Anvil doesn't enforce it, and the screen says so.
 
-**Ask for a rule Anvil can't make yet:** where the box says it can't, g opens a GitHub issue in your browser, filled
-in with your words, what the screen said and why, as a label the requests are sorted by. Anvil sends nothing: you read
-the page, change what you like, and submit it, or close it. The most-asked rules get built first. On a read-back that
+**Ask for a rule Anvil can't make yet:** where the box says it can't, g opens a GitHub issue in your browser,
+already written: your words, what Anvil said, and what you'd like instead. Anvil sends nothing: you read the page, add
+why if you like, and submit it, or close it. The most-asked rules get built first. On a read-back that
 covered only part of what you typed, g asks for the rest. With no browser here (over SSH, or Linux with no display),
 the screen shows the link to open anywhere. In `anvil-claude proof`, ↑↓ chooses one of a row's calls and w reports it
 as a wrong call the same way. Words about pull requests say

@@ -1,0 +1,17 @@
+name: Anvil got a call wrong
+description: Anvil stopped something that's fine, or let through something it should have stopped.
+title: "Wrong call: "
+labels: ["wrong-call"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every wrong call you send becomes a test, so the next version gets it right. **Found a way to get past Anvil on purpose?** Don't post it here: report it privately, as [SECURITY.md](../blob/main/.github/SECURITY.md) describes.
+  - type: textarea
+    id: report
+    attributes:
+      label: What happened
+      description: Press `w` on a call in `anvil-claude proof`, and this is written for you. Take out secrets, hostnames and private paths.
+      placeholder: The command, what Anvil did, what it should have done, and your Anvil version.
+    validations:
+      required: true

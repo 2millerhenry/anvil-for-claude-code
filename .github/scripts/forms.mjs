@@ -66,17 +66,14 @@ export function readForms(root) {
   return { fills, forms };
 }
 
-/** The answer to one field of an issue made from a form. GitHub writes each as "### <label>", a blank line, then the
- *  answer: "_No response_" for none, a fenced block for a field shown as code. Null: no such field, or no answer. */
-export function answerIn(body, label) {
-  const lines = String(body ?? '').replace(/\r\n/g, '\n').split('\n');
-  const at = lines.findIndex((l) => l.trim() === `### ${label}`);
-  if (at < 0) return null;
-  const rest = [];
-  for (const l of lines.slice(at + 1)) {
-    if (/^### /.test(l)) break;
-    rest.push(l);
+/** What an issue Anvil wrote asks to be sorted by: its last line, "Anvil 0.14.0 · Claude Code 2.1.346 · macOS ·
+ *  reason:narrower" ({ prefix: 'reason:', value: 'narrower' }). Only a line of that shape, alone on its line, counts, and
+ *  the last one: words quoted above it are never it. Null: none. */
+export function sortIn(body) {
+  let found = null;
+  for (const line of String(body ?? '').replace(/\r\n?/g, '\n').split('\n')) {
+    const m = /^Anvil(?: \d[\w.-]*)?(?: · [^·]+)* · ([a-z]+:)(\S+)$/.exec(line.trimEnd());
+    if (m) found = { prefix: m[1], value: m[2] };
   }
-  const text = rest.join('\n').trim().replace(/^```[a-z]*\n([\s\S]*?)\n```$/, '$1').trim();
-  return text === '' || text === '_No response_' ? null : text;
+  return found;
 }
