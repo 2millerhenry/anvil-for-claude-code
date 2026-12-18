@@ -2,6 +2,20 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.13.0 — see what it would have stopped, before you turn it on
+
+- **`anvil-claude replay`: your last 30 days of Claude Code, replayed through Anvil.** It reads the history Claude Code
+  already keeps on this machine (`~/.claude/projects`), judges every call as the hook would, in the modes you would
+  really have, and opens a page of what Anvil would have blocked (✕), asked you about (■) and flagged (○): the
+  commands behind each kind and the rule that stops them. Nothing to set up first: it reads, changes nothing and
+  sends none of it anywhere. `--all` reads every day Claude Code kept; `--json` prints the counts.
+- **While it runs it shows its steps:** each one done with its time, and a bar with the time left for the one under way.
+- **Calls a real month showed were judged wrong are fixed, in the hook too:** a dotfile copied into a temp folder, a
+  script named for a gate or a release watch, a log emptied for the next run, text in single quotes, a process
+  substitution read as a file, and more.
+- **Each call is dated by your own clock**, and a command Anvil tells you to run is never split across two lines in
+  an 80-column terminal.
+
 ## 0.12.0 — every rule says what it does, and the deletes you name
 
 - **Every rule says what it does:** ✕ blocks and ■ asks you stop Claude; ○ watches lets it run, and tells you.
