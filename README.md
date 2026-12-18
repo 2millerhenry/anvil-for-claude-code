@@ -57,17 +57,36 @@ every step or betting your week on one bad command.
 
 ## Get started
 
+**1. See what it would have stopped in your own last 30 days.** Nothing to set up:
+
+```bash
+npx @useanvil/claude-code@latest replay
+```
+
+<p align="center">
+  <img src=".github/readme/replay.webp" width="100%" alt="Replay's page: “Your agent took 77,604 actions. Anvil would have stopped 1,011.” Below, a chart of what those were: 51 changes aimed at production, 14 discards of uncommitted work, and more; 2,683 others flagged, and the rest left to run.">
+  <br>
+  <sub>A real month of Claude Code, on the Mac Anvil is built on.</sub>
+</p>
+
+Your own page opens in a minute or so: what Anvil would have blocked, what it would have asked you about, and the
+command behind each one. It only reads the history Claude Code already keeps on your machine. It changes nothing, and
+your commands stay with you.
+
+**2. Turn it on:**
+
 ```bash
 npm i -g @useanvil/claude-code && anvil-claude
 ```
 
 Choose **Turn it on**, then start a new Claude Code session, in the terminal or the desktop app. It opens with
-`✓ Anvil is on. Every action is checked before it runs.` Come back any time: `anvil-claude` in a terminal, or `/anvil`
-inside Claude Code.
+`✓ Anvil is on. Every action is checked before it runs.`
 
-Want to see it first? `anvil-claude replay` reads your last 30 days of Claude Code and opens a page of what Anvil
-would have blocked or asked you about. Your history stays on your machine. `anvil-claude try` plays out a home-folder
-wipe, a dropped database and a push to main. Nothing runs.
+**3. Make it yours.** Run `anvil-claude rules edit`, type `ask before it deploys`, and press enter. A rule Anvil can't
+make yet? Press `g` and ask for it.
+
+Come back any time: `anvil-claude` in a terminal, or `/anvil` inside Claude Code. `anvil-claude off` puts your settings
+back as they were.
 
 <details>
 <summary>Or install it as a Claude Code plugin</summary>

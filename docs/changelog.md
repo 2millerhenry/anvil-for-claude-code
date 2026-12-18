@@ -2,6 +2,21 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.14.0 — ask for the rule Anvil can't make yet
+
+- **`g` asks for a rule Anvil can't make yet.** Where the rules screen says it can't, `g` opens a GitHub issue here that
+  is already written: your words, what Anvil said, and what you'd like instead. Anvil sends nothing: you read the page,
+  add why if you like, and submit it. The most-asked rules get built first.
+- **`w` reports a wrong call.** In `anvil-claude proof`, open a kind, choose a call with ↑↓ and press `w`: the report is
+  already written from Anvil's log, with the command, why Anvil stopped it, and that it should have just run.
+- **Turning it on is a welcome, with somewhere to go:** that it's on and working, then a short list to move through with
+  the arrows: start Claude Code, replay your last 30 days, explore Home, the rules.
+- **A hold suggested on Home says what it did**, with Undo. Proof moves between today, the week, 30 days and everything
+  kept with ←→.
+- **`anvil-claude replay` is faster** (a real month: 62 to 50 seconds on an M2 MacBook Air), and a busy machine no longer
+  changes what it reports: a command it had only run out of time on could read as one it couldn't check.
+- **What goes in CLAUDE.md is called guidance**: `c` adds a line there for Claude to read. Anvil doesn't enforce it.
+
 ## 0.13.0 — see what it would have stopped, before you turn it on
 
 - **`anvil-claude replay`: your last 30 days of Claude Code, replayed through Anvil.** It reads the history Claude Code
