@@ -1,0 +1,57 @@
+{
+  "_about": "What Anvil for Claude Code fills in on the issue forms, as FORMS and REASON_MEANS in src/cli/claude-ask.ts say (the Anvil repo). check.yml holds the forms to it (.github/scripts/check-forms.mjs); label.yml labels each issue by it (.github/scripts/label.mjs), each label with its meaning as its description. A release that changes one changes the other.",
+  "forms": {
+    "04-rule-request.yml": {
+      "label": "rule-request",
+      "describe": "A rule Anvil for Claude Code couldn't make yet",
+      "fills": [
+        "words",
+        "anvil-said",
+        "reason",
+        "anvil-version",
+        "setup"
+      ],
+      "sort": {
+        "field": "reason",
+        "prefix": "reason:",
+        "color": "4c8bff",
+        "values": {
+          "cant-yet": "Anvil can't hold this kind of action yet",
+          "not-covered": "Part of the words read as a rule; the rest isn't covered yet",
+          "narrower": "A narrower rule than Anvil reads: who, how much, when or where",
+          "lets-run": "A command Anvil lets run: not one of the risky kinds",
+          "guidance": "Read as guidance for Claude: it names no action to stop",
+          "path": "A file or folder Anvil couldn't place as a path",
+          "app": "An app Anvil couldn't place",
+          "app-not-connected": "An app that isn't connected to Claude Code",
+          "every-file": "Every file: Anvil holds a kind of action instead",
+          "reads": "A rule on reads: Anvil holds changes, and reads run",
+          "pull-request": "What's in a pull request: Anvil sees the command, not its contents",
+          "second-opinion": "About the advisor or a second opinion",
+          "unclear": "Anvil guessed what was meant",
+          "anvil-rule": "About one of Anvil's own rules",
+          "no-reply": "Claude Code didn't reply when Anvil asked it to read the words",
+          "other": "Anvil couldn't make a rule of it, for another reason"
+        }
+      }
+    },
+    "02-wrong-call.yml": {
+      "label": "wrong-call",
+      "describe": "Anvil held, blocked or let through the wrong thing",
+      "fills": [
+        "action",
+        "message",
+        "rules",
+        "kind",
+        "anvil-version"
+      ],
+      "sort": {
+        "field": "kind",
+        "prefix": "kind:",
+        "color": "8b949e",
+        "pattern": "^[a-z][a-z0-9-]{1,39}$",
+        "describe": "Wrong calls on this kind of action"
+      }
+    }
+  }
+}

@@ -44,3 +44,19 @@ jobs:
 
       - name: The hook decides as it should, and how long it takes
         run: node bench/hook-time.mjs --rounds 20
+
+  forms:
+    name: Issue forms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Every form reads, and the forms Anvil fills in have every field it fills
+        run: node .github/scripts/check-forms.mjs
+
+      - name: Issues sort by what Anvil filled in, and never by anything else
+        run: node .github/scripts/label.mjs --self-test

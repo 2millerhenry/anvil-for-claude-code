@@ -1,0 +1,40 @@
+name: label
+
+# A rule request or a wrong call Anvil filled in gets the form's label (rule-request, wrong-call) and one for what Anvil
+# filled in (reason:cant-yet, kind:push-main), so `gh issue list -l rule-request -l reason:cant-yet` finds them all. It
+# runs for every issue: the script knows Anvil's forms by their fields too, for a form's label GitHub left off. The
+# issue's text is untrusted: it reaches the script as an environment variable, never as code, and only a value
+# .github/anvil-fills.json allows becomes a label.
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: label-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  sort:
+    name: Sort by what Anvil filled in
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Label it
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+        run: node .github/scripts/label.mjs

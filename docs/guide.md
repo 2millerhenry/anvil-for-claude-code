@@ -16,9 +16,9 @@ a Claude Code session, so Claude can't switch it off.
 | `anvil-claude try` | examples of what it stops; nothing runs |
 | `anvil-claude replay` | what it would have stopped in your last 30 days, as a page (`--all`: all time) |
 | `anvil-claude report` | what it stopped this week, and what Claude spent |
-| `anvil-claude proof` | each stop, and why (`--today`, `--week`, `--month`, `--all`) |
+| `anvil-claude proof` | each stop, and why (`--today`, `--week`, `--month`, `--all`); on a call, `w` reports it as a wrong call |
 | `anvil-claude rules` | every rule, and what it does now |
-| `anvil-claude rules edit` | your rules on one screen: type one to add it |
+| `anvil-claude rules edit` | your rules on one screen: type one to add it; where Anvil can't make it, `g` asks for it |
 | `anvil-claude rules add "…"` | a rule in your own words |
 | `anvil-claude rules import` | your rules from CLAUDE.md, starting watched |
 | `anvil-claude enforce <rule>` | hold one kind of action for your OK, like `deploy` or `push-main` |

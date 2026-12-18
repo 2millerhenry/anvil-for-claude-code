@@ -52,7 +52,7 @@ block. In the box, other words hold. An amount, a recipient, a part or a time sa
 plainly, never dropped: "I'd like Stripe refunds over $500 to wait for me" holds refunds over $500.
 
 **Not a rule, and said so:** an everyday command (`npm ci`, `git commit`, `running tests`: "runs as always: it isn't
-one of the risky kinds"), advice (`write tests first`: "advice for Claude goes in CLAUDE.md"), a file it can't place as
+one of the risky kinds"), guidance (`write tests first`: "guidance for Claude goes in CLAUDE.md"), a file it can't place as
 a path (`modifying config files`: "name the file or folder as a path"), and every file (`touch any file`: "that's every
 file: hold a kind instead"). `npm install` typed alone is the rule on new dependencies. A push that names no branch
 (`don't push without asking`) can't be held yet: Anvil holds pushes to main, not other branches, and says so. Words for
@@ -92,10 +92,17 @@ The box, `rules add`, the rule's row and `sync` all answer in these words:
 | ▲ **Catch** | it works, with one difference, said before anything else | adds it anyway; its row keeps the catch |
 | ? **Can't yet** | Anvil can't do part of it, and offers the closest rule it can | adds the closest (`rules add` prints it as a command to run); with nothing near, adds nothing |
 
-Words the box adds nothing for (advice, or a rule with nothing near) can go where Claude reads them: once enter has
+Words the box adds nothing for (guidance, or a rule with nothing near) can go where Claude reads them: once enter has
 said why, c (or tab) shows the file and line first: the project's CLAUDE.md (made if it has none), or
 `~/.claude/CLAUDE.md` outside a project. y adds them, once, under "Added from Anvil", and u undoes it while the file
-is as Anvil left it. Claude reads it; Anvil doesn't enforce it, and the screen says so. Words about pull requests say
+is as Anvil left it. Claude reads it; Anvil doesn't enforce it, and the screen says so.
+
+**Ask for a rule Anvil can't make yet:** where the box says it can't, g opens a GitHub issue in your browser, filled
+in with your words, what the screen said and why, as a label the requests are sorted by. Anvil sends nothing: you read
+the page, change what you like, and submit it, or close it. The most-asked rules get built first. On a read-back that
+covered only part of what you typed, g asks for the rest. With no browser here (over SSH, or Linux with no display),
+the screen shows the link to open anywhere. In `anvil-claude proof`, ↑↓ chooses one of a row's calls and w reports it
+as a wrong call the same way. Words about pull requests say
 why they can't be a rule (Anvil sees the command that opens or merges a PR, not what's in it); h puts the closest in
 the box, holding pushes to main and `gh pr merge`, and enter adds it.
 
@@ -754,7 +761,7 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
   OK"), and enter adds it to the file the screen edits. Nothing is an error while you type: what can't be used is said
   on enter. A count ("at most 3 deploys a day") is a cap, a sum ("$50 a day") a budget, `model: …` a model rule; a
   second dollars-a-day budget is refused, and in a project a budget gives the command that adds it to your own file.
-  With no Claude Code, words Anvil's reader can't place are taken as advice, and the box says so.
+  With no Claude Code, words Anvil's reader can't place are taken as guidance, and the box says so.
   - **Said roughly, it offers the closest rule.** Words nothing reads, said whole as a budget, a limit on helpers, a
     folder to lock, secrets or production to protect, or a name misspelled by a letter, get "Did you mean …?" with the
     line, and enter adds it: `50 a day`, `max 5 helpers`, `save money` (smart spend), `hold deplyos`. Words that ask
@@ -765,7 +772,7 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
 - **Importing CLAUDE.md:** "Import your CLAUDE.md" (or typing `import`) lists the ones here and takes a file dragged
   onto the window or a path you type (a folder: its CLAUDE.md). Any .md or .txt file dropped in the box, or several
   lines pasted, is read the same way. Each asks before saving (Import, add and remove, above); back here, what it added
-  is marked, and what it didn't says why ("Not added: 7 are advice for Claude"). With a CLAUDE.md here and no rule yet,
+  is marked, and what it didn't says why ("Not added: 7 are guidance for Claude"). With a CLAUDE.md here and no rule yet,
   the screen opens on Import, and Home offers "Import N rules from your CLAUDE.md".
 - **Locking a folder:** type "lock a folder" (or `block: edits to `) and enter, then type the folder or drop it on the
   window; it goes in quotes unless its name is plain, so it is read as one folder.

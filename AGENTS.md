@@ -54,6 +54,8 @@ A block can't be allowed at all. Say so, and ask the person what they want inste
 | `bench/hook-time.mjs` | Times the plugin's hook and checks its decisions (CI runs it) |
 | `.github/SECURITY.md` | How to report a vulnerability, privately |
 | `.github/ISSUE_TEMPLATE/` | The issue forms |
+| `.github/anvil-fills.json` | The fields Anvil fills in on the rule-request and wrong-call forms, and how their issues are labeled |
+| `.github/scripts/` | The forms' check and the labeler (`label.yml`), in plain Node with no packages |
 | `.github/readme/` | The README's logos, the arrows around Get started, the film loop and the social card |
 
 - **The plugin is built, not written.** `plugins/anvil/` comes from Anvil's build and is replaced whole at each

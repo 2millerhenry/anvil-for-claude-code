@@ -59,6 +59,11 @@ body:
       label: Your rules, if they matter
       description: A rule this action should or shouldn't match, as you typed it. `anvil-claude rules` lists yours.
   - type: input
+    id: kind
+    attributes:
+      label: Anvil's kind
+      description: Filled in by Anvil when you press `w` on a call in `anvil-claude proof`, to sort the reports. Leave it as it is.
+  - type: input
     id: anvil-version
     attributes:
       label: Anvil version
