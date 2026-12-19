@@ -28,9 +28,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/d9b886ba-b824-4f4b-bb67-c56cf78c18d5"><img src=".github/readme/film.webp" width="100%" alt="The film: four rules typed in plain English are stamped enforced, a CLAUDE.md is dropped in, then in a Claude Code session Anvil blocks a force-push to main and Claude opens a pull request instead."></a>
-  <br>
-  <sub><a href="https://github.com/user-attachments/assets/d9b886ba-b824-4f4b-bb67-c56cf78c18d5">▶ Watch it with sound</a></sub>
+  <img src=".github/readme/film.webp" width="100%" alt="The film: four rules typed in plain English are stamped enforced, a CLAUDE.md is dropped in, then in a Claude Code session Anvil blocks a force-push to main and Claude opens a pull request instead.">
 </p>
 
 One command is all it takes. Coding agents have [wiped a home folder](https://news.ycombinator.com/item?id=46268222),
