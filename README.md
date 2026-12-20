@@ -55,7 +55,9 @@ every step or betting your week on one bad command.
 
 ## Get started
 
-**1. See what it would have stopped in your own last 30 days.** Nothing to set up:
+### 1. See what Anvil would have caught for you
+
+Your own last 30 days of Claude Code, in about a minute. Nothing to set up:
 
 ```bash
 npx @useanvil/claude-code@latest replay
@@ -67,24 +69,38 @@ npx @useanvil/claude-code@latest replay
   <sub>A real month of Claude Code, on the Mac Anvil is built on.</sub>
 </p>
 
-Your own page opens in a minute or so: what Anvil would have blocked, what it would have asked you about, and the
-command behind each one. It only reads the history Claude Code already keeps on your machine. It changes nothing, and
-your commands stay with you.
+You'll see what it would have blocked, what it would have asked you about, and the exact command each time. It only
+reads the history already on your machine, and your commands never leave it.
 
-**2. Turn it on:**
+### 2. Turn it on, and keep moving
 
 ```bash
 npm i -g @useanvil/claude-code && anvil-claude
 ```
 
-Choose **Turn it on**, then start a new Claude Code session, in the terminal or the desktop app. It opens with
-`✓ Anvil is on. Every action is checked before it runs.`
+Choose **Turn it on**, then start a new Claude Code session, in the terminal or the desktop app. You'll see
+`✓ Anvil is on. Every action is checked before it runs.` From there, real damage is blocked, risky moves wait for your
+OK, and everything else just runs.
 
-**3. Make it yours.** Run `anvil-claude rules edit`, type `ask before it deploys`, and press enter. A rule Anvil can't
-make yet? Press `g` and ask for it.
+### 3. Make it yours: your rules, enforced
 
-Come back any time: `anvil-claude` in a terminal, or `/anvil` inside Claude Code. `anvil-claude off` puts your settings
-back as they were.
+Say what Claude can do, what it can't, and what needs your OK, in your own words:
+
+```bash
+anvil-claude rules edit
+```
+
+<p align="center">
+  <img src=".github/readme/rule.webp" width="100%" alt="The rules screen: “never push to main” typed in, and Anvil's answer, “Push or merge to main: each one is blocked”. The rules already on are listed below it, such as wiping your home folder and force-pushing main. Then Claude Code tries git push origin main: “Blocked by Anvil, pushes to main (a deploy)”.">
+  <br>
+  <sub>Four words, and Claude can't push to main.</sub>
+</p>
+
+Type it, press enter, done. In CLAUDE.md a rule is a request. Here it's enforced, on every action. Need one Anvil can't
+make yet? Press `g` to ask for it.
+
+Come back any time with `anvil-claude`, or `/anvil` inside Claude Code. Changed your mind? `anvil-claude off` puts your
+settings back as they were.
 
 <details>
 <summary>Or install it as a Claude Code plugin</summary>
