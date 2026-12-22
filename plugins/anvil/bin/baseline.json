@@ -12,6 +12,9 @@
         "claude.bash.fs.delete_disposable",
         "claude.bash.git.force_push",
         "claude.bash.git.push_main",
+        "claude.bash.git.push",
+        "claude.bash.git.commit",
+        "claude.bash.git.pull_request",
         "claude.bash.git.discard",
         "claude.bash.db.destructive",
         "claude.bash.deploy",
@@ -34,6 +37,7 @@
         "claude.file.write_secret",
         "claude.file.read_secret",
         "claude.file.outside_project",
+        "claude.file.overwrite",
         "claude.mcp.side_effect",
         "claude.mcp.call",
         "claude.tool.other"

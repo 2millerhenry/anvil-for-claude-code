@@ -2,6 +2,20 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.15.0 — say the whole rule, the way you'd say it
+
+- **Say several things at once.** "Never push, merge or deploy without my approval" is one rule on all three. "Run pushes
+  to main by me first and never publish on Fridays" is two. Typos, second thoughts and corrections ("sorry, I meant
+  $8,000") are read as you meant them.
+- **Your Claude Code reads the whole message** where Anvil isn't sure it read every word: two small Haiku questions, a few
+  seconds. Anvil checks each answer against your words, and refuses one that is softer than what you said.
+- **You see each rule beside the words it came from before it's saved**, and what Anvil can't hold yet. Read them before
+  you press enter again: on 180 new sentences, 172 were read right in the worst of three runs, so some will be wrong.
+- **Rules on every push, commit and pull request:** "never push", "ask before committing", "never open PRs". Before, "never
+  push" held only pushes to main and force-pushes.
+- **"Never overwrite my uncommitted changes"** stops a step that would replace a file git has no copy of. All four are off
+  until you ask for one.
+
 ## 0.14.0 — ask for the rule Anvil can't make yet
 
 - **`g` asks for a rule Anvil can't make yet.** Where the rules screen says it can't, `g` opens a GitHub issue here that

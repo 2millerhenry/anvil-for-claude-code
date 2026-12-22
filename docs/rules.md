@@ -28,6 +28,42 @@ running as root, killing processes, tunnels, copying a database here, and crypto
 block, watch or switch off; cap how often it happens; or tie it to a model. Budgets limit what Claude Code spends,
 whatever it does.
 
+**Pushes, commits and pull requests** are daily work, so Anvil stops none of them until you ask:
+
+| You write | It covers |
+|---|---|
+| `never push` · `ask before pushing` | every push, to any branch, with pushes and merges to main and forced ones |
+| `never push to main` | pushes and merges to main; a push to another branch runs |
+| `never commit without asking` | every commit: `git commit`, `--amend`, `git revert`, `git cherry-pick`, `git am` |
+| `ask before opening a PR` | every pull request opened (`gh pr create`, `glab mr create`); merging one is a merge to main |
+
+Anvil sees that one is made, not what is in it or where it stands. So `never commit generated files`, `never push broken
+code` and `never push to develop` can't be held by themselves: it says so, and offers the rule on every one. It doesn't
+see a push or a commit made by a tool of its own (`npm version`, a release script) or under a git alias (`git ci`), nor a
+pull request finished in the browser (`gh pr create --web`), and a commit in a temp folder outside your project isn't
+counted.
+
+**Your uncommitted work, file by file.** Anvil asks before every change is thrown away at once (`git reset --hard`,
+`git checkout .`) from the start. Losing one file is stopped only when you ask:
+
+| You write | It covers |
+|---|---|
+| `never overwrite my changes` · `ask before overwriting files` | a file of yours replaced whole (`cp`, `mv`, `>`, `tee`, inline code, Claude's Write tool) or put back as git has it (`git checkout -- app.ts`, `git restore app.ts`) |
+| `never revert my changes` · `protect my uncommitted work` | the same, and everything else that throws git work away, deleted branches too |
+
+It stops one only when two things are true: git doesn't have what is in the file now (changed since you committed or
+staged it, never added, ignored, or in no repository), and that isn't only Claude's own work from this session. So new
+files run, and so do edits to part of a file, files git has a copy of, build output, logs, temp files, and Claude
+starting over on a file only it has changed. When git can't say, it stops it, and says so.
+
+- **Not seen:** what a script file or a program writes by itself (`python build.py`), a folder copied or unpacked over
+  yours (`cp -r`, `rsync`, `tar`, `unzip`), files a command finds as it runs (`xargs`, `find -exec`, `parallel`, `git
+  submodule foreach`), a file inline code names only as it runs (`for f in files: open(f, 'w')`), a connected app's file
+  tool other than a file server on this Mac (filesystem, Desktop Commander, Serena, a JetBrains IDE), and a file you
+  change while a command of Claude's, or a hook of yours, is running.
+- **Taken for yours:** work left uncommitted by an earlier session of Claude's, or from before `/clear`, and a file some
+  other program changed (a dev server's generated file). It asks when it needn't.
+
 Words are read three ways, and the first that places them wins, in the box, `rules add` and rules.md alike:
 
 1. **A command** (`docker push`, `kubectl delete`, `crontab -e`) is read by the hook's own classifier, so the rule
@@ -42,8 +78,8 @@ The reading is kept with the line, so a later `sync` never changes what an uncha
 
 | Said | Becomes |
 |---|---|
-| "hold …", "ask before …", "ask first", "unless I say ok", "need my approval", "check with me", "wait for me", "without asking", "without my OK" | a hold |
-| "block …", "never …", "don't …", "don't let Claude …", "stop it from …", "shouldn't", "no pushes …", "aren't allowed anymore" | a block |
+| "hold …", "ask before …", "ask first", "unless I say ok", "only when I ask", "until I've reviewed it", "need my approval", "check with me", "wait for me", "without asking", "without my OK", "nothing goes to main without me", "show me the diff before you commit" | a hold |
+| "block …", "never …", "don't …", "don't let Claude …", "make sure it doesn't …", "stop it from …", "stay out of …", "leave … alone", "leave … to me", "shouldn't", "no pushes …", "aren't allowed anymore" | a block |
 | "watch …", "keep track of them", "a heads up whenever …" | a watch |
 | "off …" | off |
 
@@ -51,11 +87,41 @@ Asking for your OK wins wherever it sits: `never deploy to live without asking` 
 block. In the box, other words hold. An amount, a recipient, a part or a time said inside the asking is read as if said
 plainly, never dropped: "I'd like Stripe refunds over $500 to wait for me" holds refunds over $500.
 
-**Not a rule, and said so:** an everyday command (`npm ci`, `git commit`, `running tests`: "runs as always: it isn't
+**One approval covers the list it closes:** `never push, merge or deploy without my approval` is one hold on all three.
+What says its own verb is its own rule: `never force push, and never deploy without my approval` blocks one and holds the
+other. An item on another app, or one Anvil can't hold, is never left out: it becomes a rule beside the first, or is
+shown as not covered. Apps named together share what is said of the last one: `no Stripe or PayPal refunds over $500`
+is a rule on each one's refunds over $500.
+
+**Words that take a stop back never make one:** `stop asking about deploys` and `you can push` add nothing. The box
+says how to turn a rule off; `rules add` says what holds that step now (a line of yours, one of Anvil's rules and its
+`off` command, or nothing) and what still waits whatever the words say.
+
+**Said the messy way:** a slip in a step's word reads as the word (`dont comit`, `drop the databse`). A change of mind
+later takes the earlier rule back for the step it changes: `no commits. ok fine, commits are allowed, prs arent` blocks
+pull requests alone. A yes or a no beside each step is its verb (`commits yes, pushes ask me, force pushes no`), and
+`anything but sudo` blocks sudo. Why you want a rule (`customers read that channel`) and what a step sets off (`every
+merge to main publishes a release, so ask before merging`) add nothing to it. `make sure …` said alone is care for Claude
+to take, and is shown as not read as a rule.
+
+A rule corrected as you say it is read as corrected: `Hold Stripe refunds above $800. Sorry, typo, I meant $8,000.`
+holds refunds over $8,000, `no wait, #announcements` moves a rule on #general there, `On second thought, just flag them`
+makes a block a heads-up, and `Actually, make that every repo` widens it. A permission with one thing kept back is the
+rule on that thing: `push wherever you like, just not main` blocks pushes to main, `run whatever scripts you need but
+sudo needs my ok` holds sudo, and `refund small stuff in Square whenever, anything over $750 I wanna approve` holds
+Square refunds over $750. An app said first (`gmail: dont send a single email w/o me seeing it first`) or pointed back
+to (`Half the team is on Outlook, so ping me whenever you send an email through it`) is the app the rule is on. `i mean
+it` is said for emphasis, never as a correction, and a sentence of two rules (`you can commit freely but never push to
+main and ask before any deploy`) is read as two. A correction said after two rules that could each be the one
+(`Hold refunds over $8,000, block payouts over $5,000. Sorry I meant $800.`) is shown, whole, as not held: Anvil can't
+tell which rule it's of, so say that rule again. So is one Anvil can't read (`block slack, no wait, slack is fine, I
+meant email`): what you changed it to is shown, never dropped. An apology (`sorry for the hassle`) takes nothing back.
+
+**Not a rule, and said so:** an everyday command (`npm ci`, `running tests`: "runs as always: it isn't
 one of the risky kinds"), guidance (`write tests first`: "guidance for Claude goes in CLAUDE.md"), a file it can't place as
 a path (`modifying config files`: "name the file or folder as a path"), and every file (`touch any file`: "that's every
-file: hold a kind instead"). `npm install` typed alone is the rule on new dependencies. A push that names no branch
-(`don't push without asking`) can't be held yet: Anvil holds pushes to main, not other branches, and says so. Words for
+file: hold a kind instead"). `npm install` typed alone is the rule on new dependencies. Git's hooks skipped
+(`never use --no-verify`) can't be held yet, and it says so. A kind named with no verb (`deploys`) asks which one. Words for
 what one of Anvil's own rules already does (`never delete my home folder`, `stop runaway loops`) get that rule, on or
 off as it is now, never a broader rule of yours.
 
@@ -102,9 +168,9 @@ already written: your words, what Anvil said, and what you'd like instead. Anvil
 why if you like, and submit it, or close it. The most-asked rules get built first. On a read-back that
 covered only part of what you typed, g asks for the rest. With no browser here (over SSH, or Linux with no display),
 the screen shows the link to open anywhere. In `anvil-claude proof`, ↑↓ chooses one of a row's calls and w reports it
-as a wrong call the same way. Words about pull requests say
-why they can't be a rule (Anvil sees the command that opens or merges a PR, not what's in it); h puts the closest in
-the box, holding pushes to main and `gh pr merge`, and enter adds it.
+as a wrong call the same way. Words about what is in a
+pull request say why they can't be a rule (Anvil sees the command that opens or merges a PR, not what's in it); enter
+adds the closest, holding every pull request opened (pushes to main and `gh pr merge`, for words about merging one).
 
 **Catches**, each said first:
 
@@ -130,6 +196,7 @@ than what you typed: `hold Stripe refunds over 10%` offers `hold: Stripe refunds
 | `never more than 5 Stripe refunds a day` | A rule doesn't count, a cap does. | `cap: at most 5 Stripe refunds a day` |
 | `never more than 100 deploys a day` | A rule doesn't count, a cap does (typed; a line written by hand in rules.md keeps the rule on every deploy). | `cap: at most 100 deploys a day` |
 | `hold deploys to staging` | Anvil holds by production, not staging. | `hold: deploy` |
+| `no sudo on the build box` | Anvil can't check "on the build box" when Claude acts: a rule holds every one. | `block: sudo`, every one |
 | `hold Zorblax invoices` | Anvil doesn't know an app called "Zorblax", and none by that name is connected here: connect it to Claude Code, then add the rule. | none |
 | `hold Stripe reads` | Anvil holds what Stripe changes: its reads always run. | none |
 | `hold emails to clients`, with no clients defined | Say who your clients are in rules.md first (their domains or addresses) ("clients"). | `hold: emails Claude sends` |
@@ -143,13 +210,36 @@ screens list definitions under your rules; a project's rules read yours, the pro
 itself: `my company = acme.com` (for "anyone outside the company"), `my currency = USD` (the currency a refund is read
 in), and `production` and `project folders` (used by two of Anvil's own rules: The screen).
 
-#### Enter reads it back, part by part
+#### Enter reads it back
 
 Where Claude Code is installed, enter reads what you typed back before anything is saved. "Block deploys. Publishes
-too." is two rules; a part Anvil can't make a rule of is listed as "Not covered yet" beside your words. Enter again
-adds the rules (`e` edits, `a` adds one more, esc drops it). The box reads each part itself and asks your Claude Code
-only about a part it can't read; one rule read whole, with nothing else said, is added at once. `ANVIL_READBACK=0`
-turns this off; with no Claude Code, or `--no-model`, the box answers on its own.
+too." is two rules; what Anvil can't make a rule of is listed as "Not covered yet" beside your words. Enter again adds
+the rules (`e` edits, `a` adds one more, esc drops it). One rule read whole, with nothing else said, is added at once.
+
+The box reads it first, by itself. One thing said plainly, a plain list ("never commit, push or deploy") and a rule in
+each sentence are read at once. Where it isn't sure it read every word ("never deploy, in France we rest on Sundays": a
+rule, and words that may be part of it or not), or one sentence says two things ("ask me before any refund, no
+payouts"), enter asks your Claude Code about the whole message, in two small calls at the same moment: one says which of
+your words each rule comes from, the other says the rules it hears. That takes a few seconds; esc stops it. The rules are
+built from your own words, never from words Claude adds, and checked against them:
+
+- a rule softer than your words (asking where you said never, watching where you said ask) isn't offered;
+- nor is one with a limit you didn't say, or on less than you said;
+- what one answer hears and the other doesn't, and every condition, exception or second rule no rule holds, is shown as
+  not covered.
+
+No reading of plain words is perfect, and the check can miss: on 180 new sentences it left out one hour without saying
+so, and once read "#standup is fine without me" as a rule on #standup. Read the rules it shows before you press enter
+again. One rule to a sentence is read best.
+
+With no Claude Code, no answer in time, or `--no-model`, the box reads it alone, shows what it couldn't read, and says to
+check the rules it made of a sentence that says two things. One rule to a sentence avoids that.
+`ANVIL_READBACK=0` turns the read-back off.
+
+**The box shows it before enter.** Once you pause typing (300 ms: `ANVIL_PREVIEW_MS` sets it, 0 turns it off), words
+holding more than one rule are shown under the box: each rule ✓ beside its words, and what Anvil can't hold yet as not
+covered. Words your Claude Code will read are marked "Your Claude Code reads this at enter", never guessed at. One rule
+the box reads by itself looks as it always has.
 
 #### Your Claude Code rewrites what the box can't say (off by default)
 
@@ -355,13 +445,13 @@ Code, unless `--no-model`). A line that names a file or folder ("never hand-edit
 - **After `w`**, hold a rule narrower than its kinds by changing `watch:` to `hold:` and running `sync`, never
   `enforce` (that holds the whole kind).
 - **What stays in CLAUDE.md:** advice, counted ("Not enforced: N lines are guidance"); lines Anvil can't hold yet, with
-  why ("Anvil can't hold commits yet"); and a list of what may go ahead ("Fine without asking: …").
+  why ("Anvil can hold every commit, not only these"); and a list of what may go ahead ("Fine without asking: …").
 - **Reading each line with the rules box** (✓ ▲ ?) is off by default: on real CLAUDE.md files it found too few rules
   and made some weaker. `ANVIL_REWRITE_STEP=1` turns it on.
 
-`rules add "…"` writes a `watch:` line, so Anvil watches what it would stop first, and applies it; on a kind Anvil
-holds part of from the start, or one its own rules cover, the line keeps its verb, as with `--yes`.
-`rules remove <id>` removes the line that makes that rule.
+`rules add "…"` reads a sentence as the rules screen does: every rule in it, each with the verb you said ("never"
+blocks, "ask before" holds, "watch" watches), and what it can't hold, with the nearest rule as a command. It shows them
+and asks; `--yes` adds them unasked. `rules remove <id>` removes the line that makes that rule.
 
 ## The precedence, written once
 
@@ -550,8 +640,7 @@ launch, so `model: haiku for exploring` switches them.)
 - **A session already on a model your rules say never** (it started there: no hook can stop that) is told at its first
   action: "this session runs on Opus 1M, which your rules say never · switch with /model".
 - **What the words cover.** A model rule holds the kinds its words name, and `rules add` says which: "pushes need Opus"
-  covers a push or merge to main and a force-push; a push to a feature branch isn't a kind Anvil checks, so it runs on
-  any model.
+  covers every push, to any branch, and merges to main; "pushes to main need Opus" leaves the other branches alone.
 - **Writing them.** One model rule per kind, and one `never` per model; a `never` that forbids what a guard needs is
   refused, naming the line it contradicts. Name a model as `/model` does, `opus` rather than a version:
   `never claude-opus-4-8` is refused, since a rule on Opus would also refuse the Opus you run. For an action, never
@@ -642,7 +731,7 @@ Sonnet alone.
 - second opinion: deploys
 ```
 
-Any kind Anvil names: deploys, publishing, deletes, database changes, pushes to main, force-pushes, sudo, and the rest
+Any kind Anvil names: deploys, publishing, deletes, database changes, pushes, commits, force-pushes, sudo, and the rest
 `anvil-claude rules` lists. The first such action in a task is refused, and Claude reads: "Ask the advisor about this
 deploy first. If it advises against it, don't rerun: tell the user. Nothing ran." The rerun runs once Claude Code's
 own record shows the advisor asked and answering after the refusal; then that kind is done for the task. A rerun
@@ -678,17 +767,17 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
    ↑ Import your CLAUDE.md
      Try  "ask before deploys"  "$50 a day"  "block edits to ~/Documents"
 
- ── Rules ────────────────────────────────────────────── 24 on · 14 watching ─
+ ── Rules ──────────────────────────────── 24 in force · 13 watching · 4 off ─
 
-   On
-   ✕ Force-push other branches         block    line 2
- › ■ Push or merge to main             hold     line 1
-   ● 3 deploys a day                   on       0 of 3 used
-   ● $50 a day                         on       $0.00 of $50
-   ● Wipe your home folder or project  on
-   ● Delete folders                    on       database folders only
-   ● Delete outside your project       on
-   ↓ 31 more
+   In force
+   ✕ Force-push other branches         blocks · line 2
+ › ■ Push or merge to main             asks you · line 1
+   ■ 3 deploys a day                   asks you · 0 of 3 used
+   ■ $50 a day                         past it, Claude's next action waits for
+                                       your OK (messages aren't refused here)
+                                       $0.00 of $50 · resets at midnight
+   ✕ Wipe your home folder or project  blocks
+   ↓ 36 more
 
    Push or merge to main: each one waits for your OK.
 
@@ -700,12 +789,15 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
   rule. Esc is done (typed words are cleared first), as is Ctrl-C. A letter typed anywhere goes in the box; there, space
   and ⌫ never change a rule. **Each change is saved as it is made**, through its own command's path, and leaving says
   what changed.
-- **One list, one word for where each rule stands.** On, Watching and Off. Anvil's own rules say `on` or `off`; the
-  rest say what you would type: `block`, `hold`, `watch` or `off`. Blue stops Claude, grey doesn't. The line under the
-  list says the chosen row in full.
-- **Rules about one thing are together.** Under On: yours, then your limits (caps, budgets, model and helper rules),
-  then Anvil's own; in each, files, git, data and what is live, secrets, this machine, runaway loops, and Anvil itself.
-  Watching and Off keep the same order.
+- **One list, in three parts.** In force, Watching and Off. Each row says what it does: `blocks`, `asks you`,
+  `watches` or `off`, and yours name their line. Blue stops Claude, grey doesn't. The line under the list says the
+  chosen row in full.
+- **Rules about one thing are together.** Under In force: yours, then your limits (caps, budgets, model and helper
+  rules), then Anvil's own; in each, files, git, data and what is live, secrets, this machine, runaway loops, and Anvil
+  itself. Watching and Off keep the same order.
+- **Off until you ask:** pushes to any branch, commits, pull requests opened, overwrites of your uncommitted work, and
+  temp or build files deleted. Anvil stops and notes none of them until a rule of yours, or space on the row, turns one
+  on.
 - **Anvil's own rules are on by default.** The ones that matter most first, each by its name on the screen and the
   name the commands take:
   - **Wipe your home folder or project**, **Force-push main** and **Kill every process** (`protected`): blocked
@@ -714,7 +806,8 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
     installed globally, or downloaded by `npx`, `pnpm dlx`, `bunx` or `uvx`. What the project declares, an install
     from the lockfile (`npm ci`) and the project's own tools run. It is a kind Anvil holds from the start, not one of
     its own rules: space offers `h` hold all, `w` watch all and `o` off, and `off new-dependency` writes `off:
-    new-dependency` in your rules.md.
+    new-dependency` in your rules.md. `never install anything globally` holds every new one, not only global installs,
+    and says so: a local one still runs on your OK.
   - **Delete outside your project** (`outside-folder`): asks before a delete or move lands outside the project, its
     worktrees and the folders you add (`define: project folders = ../shared-lib`). Temp folders and caches run. Writes
     and edits outside are their own kind (`outside-project`), watched. A line of yours, "never delete anything outside
@@ -726,7 +819,8 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
   - **Throw away uncommitted work** (`uncommitted`): asks before `git reset --hard`, discarding every change, `git
     clean -f`, a forced checkout or switch, or dropping a stash, only when git says there is something to lose, and
     names it ("would throw away 3 changed files"). With a submodule in reach, `git rm -rf .` and `git worktree remove
-    --force` always ask.
+    --force` always ask. One file replaced or put back is a rule of its own, off until you ask: `never overwrite my
+    changes`.
   - **Change production** (`prod-changes`): asks before a change through a production account, profile, context, env
     file, host or token, named on the line or saved as the tool's own choice (a kubeconfig's current context, a
     terraform workspace, `fly.toml`'s app, a linked railway environment), and before a deploy or destroy whose target
