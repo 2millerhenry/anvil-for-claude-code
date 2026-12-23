@@ -2,6 +2,21 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.15.1 — deletes over a size, and a clearer start
+
+- **"Ask me before deleting files over 100 MB" is a rule now.** Anvil adds up what a delete takes on your disk just before
+  it runs: files, folders, patterns, a move to the Trash. It reads names and sizes only and opens no file. At or over the
+  size, Claude Code asks you and says what is that big. What Anvil can't measure, it holds and says so. Smaller deletes,
+  and temp and build files, run as always.
+- **Turning Anvil on takes you straight to Home**, with a welcome, what it just checked, and what to do next with the arrow
+  keys.
+- **What you say is fine is never what a rule holds.** "Clear Slack posts with me, #standup is fine" could come out as a
+  hold on #standup alone. It holds every Slack post now, and shows that it couldn't leave #standup out.
+- **A time said first is the rule's time.** "If it's after 7pm, ask before publishing" holds publishes after 7pm, not every
+  one.
+- **`rsync --delete` with an option last goes by its real destination**: one that ended in `--exclude node_modules` was read
+  as a delete in a build folder, and ran.
+
 ## 0.15.0 — say the whole rule, the way you'd say it
 
 - **Say several things at once.** "Never push, merge or deploy without my approval" is one rule on all three. "Run pushes

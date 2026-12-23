@@ -141,6 +141,16 @@ to"). Before you add it, the box shows what it matched and what still runs. The 
 | `never run terraform destroy` | cluster and cloud destroys: `terraform destroy`, `pulumi destroy`, `cdk destroy`, `kubectl delete namespace`, `gcloud projects delete` | `terraform apply`, `vercel --prod`, every other deploy |
 | `hold pushes to main in billing-api` | pushes to main and `gh pr merge` in that repository, read from the checkout's remotes | pushes to main elsewhere |
 | `hold deletes outside the project` | `rm -rf ../other-project` | `rm -r src/old` |
+| `ask me before deleting files over 100 MB` | `rm render.mov` when it is 100 MB or more, `rm *.mov` when they add up to it, a folder that holds that much | smaller deletes, temp and build files |
+
+**Deletes over a size** are measured on your disk, just before the delete runs: names and sizes only, no file is
+opened. Everything one command takes counts together (files, folders, patterns, `find … -delete`, a move to the
+Trash), with what it moved there first (`mv render.mov old/ && rm -rf old`). The size can be said anywhere ("if it's
+over 1 GB, ask before deleting it"), with a place ("over 5 GB in ~/Movies"), for folders alone, or for permanent
+deletes alone. 1 GB is what a Mac shows as 1 GB, and "over" includes a file of exactly that size. What Anvil can't
+measure within a second, or can't see (a remote machine, a name only a script knows), it holds, and says so. Only
+"this big or bigger" is a rule: "under 10 MB", "between 10 and 100 MB" and a size on database tables or cloud storage
+are Can't yet. Replay can't count these: how big a past delete was isn't in your history.
 
 An app is known by its MCP server's name, the claude.ai and Claude app connectors you've connected, its API's host and
 its CLI: names only, never a server's command, settings or key. A secrets file (`.env.production`) is already covered
