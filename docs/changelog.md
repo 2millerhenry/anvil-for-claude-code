@@ -2,6 +2,29 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.16.0 — "never use npm, use pnpm" is a rule
+
+- **Rules on any command.** "Never use npm, use pnpm", "don't run `git stash` without asking", "never run `git add -A`":
+  type it on the rules screen or import it from your CLAUDE.md. The screen says what the rule stops and what still runs.
+- **The command is caught however it is run**: after `&&`, with `sudo`, in `bash -c`, a loop or a script Claude wrote,
+  through Docker, ssh or `parallel`. The word alone is not the command: `echo npm` and a commit message about npm run as
+  always. So do your project's own scripts.
+- **A blocked command says what to use instead**, so Claude switches and carries on: the exact command when Anvil has read
+  what it runs, else the tool's name.
+- **"Never use npm in this project" is a rule on npm.** It was one on every new package, so `pnpm add` was blocked and
+  `npm ci` ran. One already in your `rules.md` means what it did: take the line out and type it again.
+- **What Claude writes into your scripts counts too.** Putting `npm ci` into your `build.sh` and running that is held, and
+  says Claude edited it.
+- **Every tool that runs a command is checked, not only Bash.** Claude Code's Monitor tool ran commands Anvil knew only by
+  name. What it runs now gets the answer the same line in Bash gets.
+- **Your OK is for the command you saw**: that command, in that folder, once. Before, an OK for one refund also let through
+  the refund with a payout after it.
+- **Four ways to run a command that Anvil didn't look inside**: a link that leads to a secrets file, a nickname your shell
+  knows (`alias k=kubectl`), `parallel`, and PowerShell on a Mac or Linux.
+- **A program found by `which` is read as that program.** `p=$(which ansible-playbook); $p site.yml` ran without asking.
+- **`rm -rf ~/Documents --help` was read as asking for help.** A `--help` now counts only where the program reads it so.
+- **A long line never leaves its end unread**, and a check that would take too long stops first, and holds.
+
 ## 0.15.1 — deletes over a size, and a clearer start
 
 - **"Ask me before deleting files over 100 MB" is a rule now.** Anvil adds up what a delete takes on your disk just before

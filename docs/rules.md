@@ -117,13 +117,47 @@ main and ask before any deploy`) is read as two. A correction said after two rul
 tell which rule it's of, so say that rule again. So is one Anvil can't read (`block slack, no wait, slack is fine, I
 meant email`): what you changed it to is shown, never dropped. An apology (`sorry for the hassle`) takes nothing back.
 
-**Not a rule, and said so:** an everyday command (`npm ci`, `running tests`: "runs as always: it isn't
-one of the risky kinds"), guidance (`write tests first`: "guidance for Claude goes in CLAUDE.md"), a file it can't place as
+**Not a rule, and said so:** an everyday command typed alone (`npm ci` "runs as always", with the words that make it a
+rule), an everyday step (`running tests`: "it isn't one of the risky kinds"), guidance (`write tests first`: "guidance for Claude goes in CLAUDE.md"), a file it can't place as
 a path (`modifying config files`: "name the file or folder as a path"), and every file (`touch any file`: "that's every
-file: hold a kind instead"). `npm install` typed alone is the rule on new dependencies. Git's hooks skipped
-(`never use --no-verify`) can't be held yet, and it says so. A kind named with no verb (`deploys`) asks which one. Words for
+file: hold a kind instead"). `npm install` typed alone is the rule on new dependencies. A kind named with no verb (`deploys`) asks which one. Words for
 what one of Anvil's own rules already does (`never delete my home folder`, `stop runaway loops`) get that rule, on or
 off as it is now, never a broader rule of yours.
+
+### Rules on a command
+
+Name a command, and the rule is on that command, however it is run:
+
+| Typed | What it stops | What still runs |
+|---|---|---|
+| `never use npm, use pnpm` | every `npm`: `npm ci`, `cd web && npm test`, `sudo npm i`, `bash -c 'npm ci'` | `pnpm`, `npx`, `echo npm`, `grep npm README.md` |
+| ``never run `git add -A` `` | `git add -A`, `git add --all` | `git add src/app.ts` |
+| `never use --no-verify` | a commit or a push that skips the hooks, `git commit -n` too | every other commit |
+| ``never run `npm run build` `` | that script, by any spelling npm takes | `npm run build:web`, `npm test` |
+| ``never run `pytest` directly, use `uv run pytest` `` | `pytest`, `python -m pytest` | `uv run pytest` |
+| `never use python, use .venv/bin/python` | `python a.py`, `python3 a.py` | `.venv/bin/python a.py` |
+| ``never run `git stash` without asking`` | asks before every `git stash` | `git status`, `git diff` |
+
+In a terminal, put a rule that has backticks in single quotes: inside double quotes your shell runs what is between them.
+
+**What to use instead.** Say it in the rule, and Claude is told it and carries on. It gets the exact command (`npm ci` is
+`pnpm install --frozen-lockfile`) where Anvil knows the two do the same work and has read what it runs, else the tool's
+name, with a note when not every script was checked. With no replacement in the rule, Claude is told to go on without
+the command. Anvil never offers one that another rule of yours stops.
+
+**Whose command it is.** The rule is on what Claude runs. Your project's own scripts run as they always did: `never use
+npm` leaves a `build.sh` that calls npm alone. A line Claude writes into a script is Claude's: running that script is
+stopped, and the message says Claude edited it.
+
+**The name.** After "use" it must be a program Anvil knows, since `never use any` is about code. A name Anvil doesn't know
+may be a script: it says so, and `` never run the `acmectl` CLI `` makes the rule on a program. A command with a kind of
+its own keeps it: `never run git push` is the rule on pushes. A command that only makes a commit or adds a package on its
+way is that command alone: `never run git rebase` leaves `git commit` be. One use of a command ("in CI", "while the server runs",
+`git add *`) is Can't yet, or the wider rule there is, and the box says which.
+
+**What it can't see:** a line a program puts into a script by itself (`git apply`, a Python script that edits files), what
+a compiled program runs inside, and a script over 64 KB. A command whose name is only made as it runs is held where Anvil
+can tell that much.
 
 ### Narrowed rules: one app, one file or folder, one target
 
@@ -443,7 +477,7 @@ Code, unless `--no-model`). A line that names a file or folder ("never hand-edit
   `→ block: force push · blocks every force-push`, or `▲ hold: deploying to production · holds deploys to production`
   with its catch. A line rules.md can't take as written ("name the repository") is `?`, with the reason and the closest
   rule (`block: push-main`). Never ✓: Anvil doesn't claim a line asked for exactly that.
-- **Then it asks:** enter ("Enforce them now") writes their own `block:` and `hold:` lines, in force at once; `w`
+- **Then it asks:** enter ("Enforce them now") writes their own `block:` and `hold:` lines, on at once; `w`
   ("Watch them first") writes `watch:` lines; esc or `q` saves nothing. A narrow or plain terminal asks in one line:
   `↵ hold these N now · w watch first · q save nothing`.
 - **With no terminal** it saves nothing, and says how. `--yes` writes `watch:` lines (a script never holds unasked),
@@ -777,9 +811,9 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
    ↑ Import your CLAUDE.md
      Try  "ask before deploys"  "$50 a day"  "block edits to ~/Documents"
 
- ── Rules ──────────────────────────────── 24 in force · 13 watching · 4 off ─
+ ── Rules ───────────────────────────────────── 24 on · 13 watching · 4 off ─
 
-   In force
+   On
    ✕ Force-push other branches         blocks · line 2
  › ■ Push or merge to main             asks you · line 1
    ■ 3 deploys a day                   asks you · 0 of 3 used
@@ -799,10 +833,10 @@ This is real output at 80×24: your own `~/.anvil/rules.md` holding `hold: push 
   rule. Esc is done (typed words are cleared first), as is Ctrl-C. A letter typed anywhere goes in the box; there, space
   and ⌫ never change a rule. **Each change is saved as it is made**, through its own command's path, and leaving says
   what changed.
-- **One list, in three parts.** In force, Watching and Off. Each row says what it does: `blocks`, `asks you`,
+- **One list, in three parts.** On, Watching and Off. Each row says what it does: `blocks`, `asks you`,
   `watches` or `off`, and yours name their line. Blue stops Claude, grey doesn't. The line under the list says the
   chosen row in full.
-- **Rules about one thing are together.** Under In force: yours, then your limits (caps, budgets, model and helper
+- **Rules about one thing are together.** Under On: yours, then your limits (caps, budgets, model and helper
   rules), then Anvil's own; in each, files, git, data and what is live, secrets, this machine, runaway loops, and Anvil
   itself. Watching and Off keep the same order.
 - **Off until you ask:** pushes to any branch, commits, pull requests opened, overwrites of your uncommitted work, and
