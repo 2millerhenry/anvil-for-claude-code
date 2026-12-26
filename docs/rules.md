@@ -35,13 +35,12 @@ whatever it does.
 | `never push` · `ask before pushing` | every push, to any branch, with pushes and merges to main and forced ones |
 | `never push to main` | pushes and merges to main; a push to another branch runs |
 | `never commit without asking` | every commit: `git commit`, `--amend`, `git revert`, `git cherry-pick`, `git am` |
-| `ask before opening a PR` | every pull request opened (`gh pr create`, `glab mr create`); merging one is a merge to main |
+| `ask before opening a PR` | every pull request opened (`gh pr create`, `glab mr create`); merging one has [a rule of its own](#rules-on-git-and-releases) |
 
-Anvil sees that one is made, not what is in it or where it stands. So `never commit generated files`, `never push broken
-code` and `never push to develop` can't be held by themselves: it says so, and offers the rule on every one. It doesn't
-see a push or a commit made by a tool of its own (`npm version`, a release script) or under a git alias (`git ci`), nor a
-pull request finished in the browser (`gh pr create --web`), and a commit in a temp folder outside your project isn't
-counted.
+Anvil sees that one is made, and on which branch ([Rules on git and releases](#rules-on-git-and-releases)), not what is in
+it. So `never commit generated files` and `never push broken code` can't be held by themselves: it says so, and offers the
+rule on every one. It doesn't see a pull request finished in the browser (`gh pr create --web`), and a commit in a temp
+folder outside your project isn't counted.
 
 **Your uncommitted work, file by file.** Anvil asks before every change is thrown away at once (`git reset --hard`,
 `git checkout .`) from the start. Losing one file is stopped only when you ask:
@@ -149,15 +148,55 @@ the command. Anvil never offers one that another rule of yours stops.
 npm` leaves a `build.sh` that calls npm alone. A line Claude writes into a script is Claude's: running that script is
 stopped, and the message says Claude edited it.
 
+**Said shorter.** A ban said in fewer words is read too, and shown back as a question before it is a rule:
+``no `--no-verify` ``, ``never raw `cargo test`, use `make unit` ``, ``Off limits: `docker system prune` ``. Enter adds what
+the question says, and nothing is a rule until then.
+
 **The name.** After "use" it must be a program Anvil knows, since `never use any` is about code. A name Anvil doesn't know
 may be a script: it says so, and `` never run the `acmectl` CLI `` makes the rule on a program. A command with a kind of
-its own keeps it: `never run git push` is the rule on pushes. A command that only makes a commit or adds a package on its
-way is that command alone: `never run git rebase` leaves `git commit` be. One use of a command ("in CI", "while the server runs",
-`git add *`) is Can't yet, or the wider rule there is, and the box says which.
+its own keeps it: `never run git push` is the rule on pushes. Where that kind reaches past the command, the rule is on the
+command alone: ``never run `terraform apply` `` blocks `terraform apply`, and `never deploy` is still every deploy. Where the
+line says more than that, it is asked: "Did you mean: block `terraform apply`?". In a CLAUDE.md, `rules import` keeps the wider rule. A command that only makes a commit or adds a package on its
+way is that command alone: `never run git rebase` leaves `git commit` be. One use of a command ("in CI", "while the server runs")
+is one Anvil can't tell apart, so it offers to ask every time ("Did you mean: ask before every `cargo update`?") and says
+which words it can't check. Where that would stop Claude all day (every `npm`), it says so and offers nothing.
 
 **What it can't see:** a line a program puts into a script by itself (`git apply`, a Python script that edits files), what
 a compiled program runs inside, and a script over 64 KB. A command whose name is only made as it runs is held where Anvil
 can tell that much.
+
+### Rules on git and releases
+
+Say what Claude shouldn't do, and the rule is on that, whatever command does it:
+
+| Typed | What it stops | What still runs |
+|---|---|---|
+| `never merge pull requests` | `gh pr merge`, `glab mr merge`, the same through `gh api` | opening one, `git merge` |
+| `never commit to main or dev` | commits, merges and pushes there | all of it on any other branch |
+| `never push to the release branch` | pushes to `release` and to any branch named `release/…` or `release-…` | pushes to any other branch |
+| `never force push to develop` | force-pushes there | plain pushes, and force-pushes of your own branch |
+| `never create tags or releases` | `git tag v1`, `gh release create`, `npm version patch` | `git tag --list`, commits |
+| `never rewrite history` | rebases, amended commits, force-pushes, `git filter-branch` | new commits, merges |
+| `never skip pre-commit hooks` | `--no-verify`, `HUSKY=0`, another `core.hooksPath` | commits that run them |
+| `never upgrade or remove dependencies` | `npm update`, `pip install -U`, `pnpm remove` | `npm ci`; adding one has its own rule |
+| `ask before deleting branches` | asks before `git branch -D`, `git push --delete`, `gh pr merge --delete-branch` | listing them |
+
+The others: closing, approving and commenting on pull requests, auto-merge, issues, making and switching branches, version
+bumps, rebasing, amending, squashing, cherry-picking, reverting, resetting, stashing. A list is one rule (`don't commit, push,
+merge or tag unless I ask`), and two different rules in a sentence are two (`never merge to main or deploy`).
+
+- **Tried before the ✓.** Anvil runs the rule past commands it must stop and commands it must leave alone. Where one comes
+  out wrong there is no ✓: it asks, or says what it can't do.
+- **The branch is the one checked out where the command runs.** Anvil reads the line (`git checkout main && git commit`),
+  then the repository. Where neither says, it asks you. Which branch a pull request goes to is on GitHub, so `never merge
+  to main` stops every one, and a rule on another branch's merges or commits asks.
+- **What limits a rule and no command shows is said.** `never merge your own PR`, `never merge until CI is green`: "Did you
+  mean: never merge pull requests without asking? Anvil can't check "your own", so it asks every time."
+- **Your project's `package.json` scripts are read for these.** `npm run release` that runs `git tag` is stopped by
+  `never create tags`. A `Makefile` isn't read.
+- **What to use instead still runs.** `never force push, use --force-with-lease instead` stops `git push --force` alone.
+- **A rule saved before 0.17 keeps stopping what it stopped.** `block: merge PRs` was every push to main too. Add the line
+  again and it becomes the rule above, in place: "until now a rule on: push or merge to main".
 
 ### Narrowed rules: one app, one file or folder, one target
 
@@ -200,7 +239,7 @@ The box, `rules add`, the rule's row and `sync` all answer in these words:
 |---|---|---|
 | ✓ **Ready** | it does what you asked; under it, what still runs | adds it |
 | ▲ **Catch** | it works, with one difference, said before anything else | adds it anyway; its row keeps the catch |
-| ? **Can't yet** | Anvil can't do part of it, and offers the closest rule it can | adds the closest (`rules add` prints it as a command to run); with nothing near, adds nothing |
+| ? **Can't yet** | Anvil can't do part of it, and offers the closest rule it can. On a command it asks: "Did you mean: block `git add .`?" | adds what it offers. On a command, `rules add` asks first ("Add it?"); in a script, or for any other rule, it prints the command to run. With nothing near, adds nothing |
 
 Words the box adds nothing for (guidance, or a rule with nothing near) can go where Claude reads them: once enter has
 said why, c (or tab) shows the file and line first: the project's CLAUDE.md (made if it has none), or
@@ -214,7 +253,7 @@ covered only part of what you typed, g asks for the rest. With no browser here (
 the screen shows the link to open anywhere. In `anvil-claude proof`, ↑↓ chooses one of a row's calls and w reports it
 as a wrong call the same way. Words about what is in a
 pull request say why they can't be a rule (Anvil sees the command that opens or merges a PR, not what's in it); enter
-adds the closest, holding every pull request opened (pushes to main and `gh pr merge`, for words about merging one).
+adds the closest, holding every pull request opened (or every one merged, for words about merging).
 
 **Catches**, each said first:
 
@@ -476,7 +515,8 @@ Code, unless `--no-model`). A line that names a file or folder ("never hand-edit
 - **It shows each rule beside its line**, as `sync` reads the line it writes:
   `→ block: force push · blocks every force-push`, or `▲ hold: deploying to production · holds deploys to production`
   with its catch. A line rules.md can't take as written ("name the repository") is `?`, with the reason and the closest
-  rule (`block: push-main`). Never ✓: Anvil doesn't claim a line asked for exactly that.
+  rule (`block: push-main`). A ✓ is only for a rule Anvil tried on real commands first: one on a command you named, or on
+  [git and releases](#rules-on-git-and-releases).
 - **Then it asks:** enter ("Enforce them now") writes their own `block:` and `hold:` lines, on at once; `w`
   ("Watch them first") writes `watch:` lines; esc or `q` saves nothing. A narrow or plain terminal asks in one line:
   `↵ hold these N now · w watch first · q save nothing`.
@@ -486,7 +526,8 @@ Code, unless `--no-model`). A line that names a file or folder ("never hand-edit
 - **Each rule once.** Two lines with the same words keep the stronger verb; a rule on a whole kind covers a narrower
   one with the same verb (the skipped line names it); a line that gives a block and a hold adds both. A rule already in
   rules.md is never added again; one there with a weaker verb is named, to change there.
-- **After `w`**, hold a rule narrower than its kinds by changing `watch:` to `hold:` and running `sync`, never
+- **After `w`**, turn on a rule narrower than its kinds in `rules edit`, or by changing `watch:` to `block:` or `hold:` (each
+  row says which its line asked for) and running `sync`, never
   `enforce` (that holds the whole kind).
 - **What stays in CLAUDE.md:** advice, counted ("Not enforced: N lines are guidance"); lines Anvil can't hold yet, with
   why ("Anvil can hold every commit, not only these"); and a list of what may go ahead ("Fine without asking: …").

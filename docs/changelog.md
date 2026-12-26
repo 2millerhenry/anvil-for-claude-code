@@ -2,6 +2,44 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
 
+## 0.17.0 — git rules that stop what they say
+
+- **Rules on what Claude does with git and releases**, whatever command does it: "Never merge pull requests", "Don't create
+  tags or releases", "Never rewrite history", "Never skip pre-commit hooks", "Ask before deleting branches".
+- **Rules on a branch you name.** "Never commit to main or develop", "Never push to the release branch". Anvil reads which
+  branch the command lands on, and asks you when it can't tell. "Work on a branch, never directly on main" is one too: it
+  was a rule on pushes, so commits on main ran.
+- **Every ✓ is tried first.** Each of these rules is run past commands it must stop and commands it must leave alone. If one
+  comes out wrong there is no ✓: Anvil asks, or says what it can't do.
+- **Lists, and two rules in a sentence.** "Don't commit, push, merge or tag unless I ask" is one rule. "Never merge to main
+  or deploy" is two, and Enter adds both. "Don't add, remove or upgrade packages" is all three; it was a rule on adding them.
+- **What Anvil can't check is said.** "Never merge until CI is green" is offered as an ask before every merge, and says why.
+- **"Never merge" is every merge** now. It was pushes and merges to main. For main alone, say "never merge to main".
+- **Rules you already saved keep stopping what they stopped.** To make one the exact rule its words say, add the line again: it
+  changes in place, and Anvil says what it was until now.
+- **Lines that made a rule on something else make none, or the right one.** "Never release the lock early" blocked every
+  publish.
+- **A note that only mentions an action gets no ✓**, and words with a slash between them ("issues/PRs/branches") are no
+  folder.
+- **A line that names a command gets an offer.** "Stage explicit paths. Never use `git add .`." says more than one rule can
+  hold, so Anvil used to say Can't. Now it asks "Did you mean: block `git add .`?", says what still runs, and Enter adds it.
+  Nothing is added until you press it.
+- **A limit Anvil can't check is said, never skipped.** "Never run `git stash` when the tree is dirty" is offered as an ask
+  before every `git stash`, and says why. It is never offered as a block.
+- **What an offer leaves out is said too**: "It leaves out "the whole Playwright suite"." Two rules in one line are read back
+  as two.
+- **The same offers in `anvil-claude rules add '…'` and in the CLAUDE.md import**, where they are listed under "Did you mean
+  these?" with none ticked. `--yes` never adds one.
+- **"Never run `terraform apply`" makes a rule on that command.** It was a rule on every deploy. Say the kind ("never
+  deploy") to get the wide rule. A rule already in your `rules.md` means what it did.
+- **One command named is one rule.** "Never run `git merge`" also blocked every push to main, and "never run `git stash`"
+  every reset. Now it is the command you named, with one Enter.
+- **"Never run `npm` in CI" is no block on every new package any more.** Anvil can't check "in CI", so it says that and adds
+  nothing.
+- **"Use `rg`, not `grep`" is no rule on printing secrets any more.**
+- **The import offers the command it left running**, where it made a rule from only half of a line.
+- **A CLAUDE.md saved on Windows is read line by line.** Its line endings made the import take several bullets as one.
+
 ## 0.16.0 — "never use npm, use pnpm" is a rule
 
 - **Rules on any command.** "Never use npm, use pnpm", "don't run `git stash` without asking", "never run `git add -A`":
