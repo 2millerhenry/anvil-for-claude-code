@@ -198,10 +198,10 @@ Measured on a test set no rule was tuned on, and in live sessions.
 | Risky actions stopped, every rule enforced | **847&nbsp;of&nbsp;897** | The same run |
 | Everyday calls stopped, every rule enforced | **2.9&nbsp;in&nbsp;100** | Real sessions. On docs examples it's 6.7, over our bar of 6.2: the one bar it missed |
 | Risky steps held in live sessions | **24&nbsp;of&nbsp;24** | 12 Claude Code sessions (Haiku, Sonnet, Opus, 4 repos), no new stops of ordinary work |
-| Time added to each tool call | **100&nbsp;ms** | Median of 1,400 calls on a busy M2 MacBook Air, Node's start (37 ms) included. Rerun: `node bench/hook-time.mjs` |
+| Time added to each tool call | **100&nbsp;ms** | Median of 1,400 calls on a busy M2 MacBook Air, Node's start (37 ms) included. Rerun: `node docs/speed-test/run.mjs` |
 
 <sub>Scored once, on November 12, 2026, on the rules 0.8 is built on. No one who wrote the rules read a row, and the set
-stays private so it stays unseen. Every timing figure is in [bench/results.json](bench/results.json).</sub>
+stays private so it stays unseen. Every timing figure is in [docs/speed-test/results.json](docs/speed-test/results.json).</sub>
 
 ## Privacy
 

@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugins/anvil`).
+What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugin`).
 
 ## 0.17.0 — git rules that stop what they say
 

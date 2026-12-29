@@ -50,19 +50,19 @@ A block can't be allowed at all. Say so, and ask the person what they want inste
 | `docs/changelog.md` | What changed in each release |
 | `docs/telemetry.md` | Every usage count Anvil sends, field by field |
 | `.claude-plugin/marketplace.json` | Lets Claude Code install the plugin from this repo |
-| `plugins/anvil/` | The Claude Code plugin. Generated: never edit it by hand |
-| `bench/hook-time.mjs` | Times the plugin's hook and checks its decisions (CI runs it) |
+| `plugin/` | The Claude Code plugin. Generated: never edit it by hand |
+| `docs/speed-test/` | Times the plugin's hook and checks its decisions: `run.mjs` (CI runs it) and the figures the README quotes |
 | `.github/SECURITY.md` | How to report a vulnerability, privately |
 | `.github/ISSUE_TEMPLATE/` | The issue forms |
 | `.github/anvil-fills.json` | The one box Anvil writes on the rule-request and wrong-call forms, and how their issues are labeled |
 | `.github/scripts/` | The forms' check and the labeler (`label.yml`), in plain Node with no packages |
 | `.github/readme/` | The README's logos, the arrows around Get started, Replay's page, the rules screen, the film loop and the social card |
 
-- **The plugin is built, not written.** `plugins/anvil/` comes from Anvil's build and is replaced whole at each
+- **The plugin is built, not written.** `plugin/` comes from Anvil's build and is replaced whole at each
   release. Keep `version` in `.claude-plugin/marketplace.json` equal to the one in
-  `plugins/anvil/.claude-plugin/plugin.json`.
+  `plugin/.claude-plugin/plugin.json`.
 - **Check the manifests** after you change one: `claude plugin validate . --strict` and
-  `claude plugin validate plugins/anvil --strict` must both pass.
+  `claude plugin validate plugin --strict` must both pass.
 - **Write the way the README does.** Present tense, short sentences, plain words. Say what happens first. Every command
   a person runs says where it runs: in a terminal, never in the chat.
 - **No real secrets or real commands in examples.** Use placeholders for keys, tokens, hostnames and paths.

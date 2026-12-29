@@ -2,11 +2,11 @@
 // How long Anvil's check adds to each Claude Code tool call, measured the way Claude Code runs it: a fresh
 // `node claude-hook.js` per call, the call's JSON on stdin, the decision on stdout.
 //
-//   node bench/hook-time.mjs              # 200 rounds, prints a table
-//   node bench/hook-time.mjs --rounds 50  # quicker
-//   node bench/hook-time.mjs --json       # the figures as JSON (what bench/results.json holds)
+//   node docs/speed-test/run.mjs              # 200 rounds, prints a table
+//   node docs/speed-test/run.mjs --rounds 50  # quicker
+//   node docs/speed-test/run.mjs --json       # the figures as JSON (what docs/speed-test/results.json holds)
 //
-// It runs the plugin's hook in this repo (plugins/anvil/bin), in a throwaway home folder, so it never reads or writes
+// It runs the plugin's hook in this repo (plugin/bin), in a throwaway home folder, so it never reads or writes
 // your own ~/.anvil or ~/.claude. Nothing in the cases runs: the hook only judges them. Cases are interleaved round by
 // round, so a busy moment on the machine lands on every case alike.
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const pluginRoot = resolve(here, '..', 'plugins', 'anvil');
+const pluginRoot = resolve(here, '..', '..', 'plugin');
 const hook = join(pluginRoot, 'bin', 'claude-hook.js');
 
 const arg = (name, fallback) => {
