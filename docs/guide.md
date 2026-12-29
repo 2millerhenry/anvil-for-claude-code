@@ -95,6 +95,19 @@ it saw most as a single Enter.
   sends one.
 - **`/anvil`**, inside Claude Code: where Anvil stands, your rules, and the last holds and how each ended.
 
+## Your record, in one file
+
+`anvil-claude proof` shows your week on one screen, worst first. Press `x` there, or run a command, to save it:
+
+| Command | What you get |
+|---|---|
+| `anvil-claude report --xlsx` | a spreadsheet: a one-page Summary, what Anvil would have held, whether each rule earns its asks, and one row per call with what ran, why it mattered and how long you took to answer |
+| `anvil-claude report --csv` | the same rows, for a script or another AI |
+| `anvil-claude report --csv -` | prints it instead of saving it (`--xlsx -` too) |
+
+Add `--today`, `--month` or `--all` to change the week. The file is saved to Downloads, readable only by you, with the
+secrets Anvil recognizes masked and your home folder written `~`.
+
 ## The plugin
 
 Installed as a Claude Code plugin instead of with `anvil-claude on`, Anvil checks every action the same way, with the
