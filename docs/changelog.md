@@ -2,6 +2,78 @@
 
 What changed in each release of Anvil for Claude Code (`@useanvil/claude-code`, and the plugin in `plugin`).
 
+## 0.18.0 — see your rule work
+
+You type a rule and get a ✓. Now you also see what it does: one command it stops, one that still runs, and how often it
+would have stopped Claude in your last 30 days.
+
+**See it work**
+
+- **What a new rule stops, and what still runs.** Save "never use npm, use pnpm" and under its ✓ you read
+  `Stops   npm install lodash` and `Runs    pnpm install`. Both are tried on the rule first.
+- **Your last 30 days, one key away.** Press tab after a save. It reads your Claude Code history on this computer, and
+  nothing leaves it. `anvil-claude replay --rule <number>` does it for a rule you already have.
+- **Try any command.** `anvil-claude try` has a box: type a command, and see what Anvil would do and which rule decides.
+  Nothing runs, and nothing is saved.
+- **Proof, `report` and the spreadsheet say how each call ended**: ran, refused, hit an error, or not known. Days Anvil was
+  off are named.
+
+**Rules hold the thing itself, however it's done**
+
+- **More ways to do it are covered**: in a script Claude just wrote, in inline Python or Node, in a container, through a
+  `Makefile` or `package.json`, through a connected app, or with `curl`. This is for paid compute, secrets, pushes and merges to main,
+  databases, stopped programs, Slack posts, Linear issues, Stripe refunds and email.
+- **A rule on a folder follows the scripts Claude runs.** Under "never touch migrations/", a script, a patch, a pattern or a
+  loop that writes there is stopped. One that only reads it runs. It can say why, too: "never edit migrations/, they have
+  been run".
+- **"Never delete `.sql` files"** holds scripts, patterns, `git clean`, and names kept in a settings file or a list. A cleanup
+  that takes only other files runs.
+- **"Ask before publishing" knows more than 100 publishing tools**, and scripts that publish through a library (npm, PyPI,
+  Hugging Face, Docker, VS Code, semantic-release).
+- **Say what your production is called.** "Production is orion" saves the name, and the rule on production holds it from
+  then on.
+- **A rule on one repository, table, database or cloud account** leaves the others alone.
+- **A rule on a command can say where, when and how**: "never run `terraform apply` in envs/prod/", "never run `make all`
+  after 6pm", "never run `X` without `--dry-run`".
+- **A cap on money works from one sentence**: "at most $2,000 of Stripe refunds a day".
+- **New kinds of rules**: migrations, services, containers, uploads, config vars, dev servers, firewalls, package upgrades,
+  worktrees, co-author lines, app store releases, and any one act in an app you've connected.
+- **Importing your CLAUDE.md brings in more of it**, and tries each rule on the line it came from.
+
+**Loops and repeats**
+
+- **A loop on one line counts.** A line that deletes more than 20 folders, starts more than 20 helpers, or makes more than 20
+  changes at a service asks first, and says how many.
+- **The same change made twice asks**: the same `gh issue create`, or the same post with `curl`, within ten minutes.
+- **A folder of keys copied or packed asks**, as one key does.
+
+**Changed**
+
+- **"Never publish to npm" is npm alone.** Say "never publish packages" for all of them. A rule you saved before holds what
+  it did.
+- **`protected` is three rules with a switch each**: `protect-disk`, `protect-main` and `protect-processes`.
+- **"Never" blocks and "ask" asks**, on import too.
+- **An OK is for the command as you saw it.** When a file it runs has changed since, Anvil asks again.
+- **Fewer questions about files that hold no secret**, and about masks that hide every value.
+- **Each check takes a little longer**: about 4 ms more. With many rules on it's about 35 ms, and up to 60 when Claude runs a
+  script, which is now read.
+
+**Fixed**
+
+- **A command a script keeps under a name is read.** `cmd = 'rm -rf ~/Documents'` and then `os.system(cmd)` ran, where the
+  same command written in place was stopped.
+- **The words handed to `sh -c '… "$@"'` are read.** `sh -c 'rm -rf "$@"' _ ~/Documents` ran with no question. So did a command
+  under `perl -e 'alarm 60; exec @ARGV'`.
+- **Force-pushing or deleting main was stopped only as `git push`.** GitHub's API, `gh`, a mirror push, a script and a
+  connected app are held too.
+- **Rules that named one thing and held another.** "Never delete S3 buckets", "ask before any database migration", "never push
+  to release/ branches" and others got a ✓ while the command they name still ran. Each holds what it says now, or says it
+  can't.
+- **Loops written the short way in zsh are read**: `repeat 5 { … }` and `for f (*.log) rm $f`.
+- **Secrets the log and the spreadsheet showed are masked**: about fifty more kinds of key.
+- **An update doesn't change a rule you saved.** Where typing one again would make it do what it says, the rules screen tells
+  you, with the line to type.
+
 ## 0.17.0 — git rules that stop what they say
 
 - **Rules on what Claude does with git and releases**, whatever command does it: "Never merge pull requests", "Don't create
